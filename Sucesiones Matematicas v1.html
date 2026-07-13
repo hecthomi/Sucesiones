@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔢 Sucesiones Matemáticas</title>
+<style>
+:root{
+  --bg:#eef2ff; --panel:#ffffff; --panel-2:#f6f8ff; --soft:#f0f3ff;
+  --text:#182135; --text-2:#4a5578; --text-m:#8a93b2;
+  --accent:#2563eb; --accent-2:#7c3aed; --ok:#059669; --warn:#d97706; --bad:#dc2626;
+  --line:rgba(37,99,235,.15); --line-2:rgba(37,99,235,.28);
+  --eq-bg:#eaf1ff; --eq-line:#c7d8ff;
+  --sh:0 6px 24px rgba(37,99,235,.10); --sh-lg:0 18px 50px rgba(37,99,235,.18);
+  --grad:linear-gradient(135deg,#2563eb,#7c3aed);
+  --eqfont:"Cambria Math","Cambria","Times New Roman",serif;
+}
+[data-theme="dark"]{
+  --bg:#0c1020; --panel:#151b2e; --panel-2:#1b2236; --soft:#1a2136;
+  --text:#e8edfb; --text-2:#a9b3d0; --text-m:#6f7a9c;
+  --accent:#5b8cff; --accent-2:#a78bfa; --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --line:rgba(120,150,255,.16); --line-2:rgba(120,150,255,.30);
+  --eq-bg:#172142; --eq-line:#2c3d6b;
+  --sh:0 6px 24px rgba(0,0,0,.4); --sh-lg:0 18px 50px rgba(0,0,0,.55);
+  --grad:linear-gradient(135deg,#5b8cff,#a78bfa);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;transition:background .3s,color .3s}
+a{color:var(--accent)}
+/* ---------- app shell ---------- */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:238px;flex-shrink:0;height:100vh;background:var(--panel);border-right:1px solid var(--line);box-shadow:var(--sh);display:flex;flex-direction:column;z-index:50;transition:width .25s,margin-left .25s}
+.sidebar.collapsed{width:0;margin-left:-1px;overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1rem;padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+.brand .logo{width:38px;height:38px;border-radius:11px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:var(--sh);flex-shrink:0}
+.brand small{display:block;font-size:.63rem;font-weight:600;color:var(--text-m);letter-spacing:.4px}
+.nav{display:flex;flex-direction:column;gap:3px;flex:1;overflow-y:auto;padding:12px 10px}
+.nav button{border:1px solid transparent;background:transparent;color:var(--text-2);font:inherit;font-weight:700;font-size:.86rem;padding:9px 12px;border-radius:10px;cursor:pointer;transition:.18s;display:flex;align-items:center;gap:10px;text-align:left;width:100%}
+.nav button:hover{background:var(--soft);color:var(--accent)}
+.nav button.active{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(37,99,235,.35)}
+.nav button .ic{width:18px;height:18px;flex-shrink:0}
+.nav .navlbl{font-size:.63rem;font-weight:800;color:var(--text-m);text-transform:uppercase;letter-spacing:.08em;padding:12px 12px 4px}
+.side-foot{padding:10px 12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.side-foot .lbl{font-size:.72rem;font-weight:700;color:var(--text-m)}
+.tbtn{width:44px;height:32px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s}
+.tbtn:hover{box-shadow:var(--sh)}
+.main{flex:1;height:100vh;overflow-y:auto}
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;padding:10px 18px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.burger{width:40px;height:38px;border-radius:11px;border:1px solid var(--line-2);background:var(--panel);color:var(--text);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:.18s}
+.burger:hover{color:var(--accent);border-color:var(--accent)}
+.topbar .tt{font-weight:800;font-size:1rem}
+.topbar .tt small{display:block;font-size:.66rem;font-weight:600;color:var(--text-m)}
+/* ---------- layout ---------- */
+.wrap{max-width:1120px;margin:0 auto;padding:22px 22px 80px}
+.sec{display:none;animation:fade .35s ease}
+.sec.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{background:var(--grad);color:#fff;border-radius:22px;padding:26px 28px;box-shadow:var(--sh-lg);position:relative;overflow:hidden;margin-bottom:22px}
+.hero h1{font-size:1.7rem;font-weight:800;margin-bottom:6px}
+.hero p{font-size:.98rem;opacity:.94;max-width:780px}
+.hero .deco{position:absolute;right:-20px;top:-24px;font-size:150px;opacity:.14;transform:rotate(-12deg)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:20px 22px;margin-bottom:18px}
+.card h2{font-size:1.22rem;font-weight:800;display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.card h3{font-size:1.03rem;font-weight:800;color:var(--accent);margin:16px 0 7px;display:flex;align-items:center;gap:7px}
+.card p{margin:7px 0;color:var(--text-2)}
+.card p strong,.card li strong,.card td strong{color:var(--text)}
+.tag{display:inline-block;font-size:.7rem;font-weight:800;padding:2px 10px;border-radius:20px;background:var(--soft);color:var(--accent);border:1px solid var(--line-2);letter-spacing:.4px}
+ul.clean{list-style:none;padding:0;margin:8px 0}
+ul.clean li{padding:7px 12px;margin:6px 0;background:var(--panel-2);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--text-2)}
+ul.clean li b{color:var(--text)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+/* tables */
+table.tbl{width:100%;border-collapse:collapse;margin:10px 0;font-size:.88rem}
+table.tbl th,table.tbl td{border:1px solid var(--line-2);padding:7px 10px;text-align:center}
+table.tbl th{background:var(--soft);color:var(--accent);font-weight:800}
+table.tbl td{color:var(--text-2)}
+table.tbl tr:nth-child(even) td{background:var(--panel-2)}
+.tbl-wrap{overflow-x:auto}
+/* formulas */
+.formula{background:var(--eq-bg);border:1px solid var(--eq-line);border-radius:12px;padding:12px 16px;margin:9px 0;font-family:var(--eqfont);font-size:1.12rem;color:var(--text);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.formula .lbl{font-family:'Segoe UI',sans-serif;font-size:.72rem;font-weight:800;color:var(--accent);background:var(--panel);border:1px solid var(--line-2);border-radius:8px;padding:2px 8px;letter-spacing:.4px}
+.frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;margin:0 3px}
+.frac .n{border-bottom:1.6px solid currentColor;padding:0 5px}
+.frac .d{padding:0 5px}
+sup,sub{font-size:.72em}
+/* accordions */
+.acc{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px;background:var(--panel);box-shadow:var(--sh)}
+.acc-h{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;user-select:none;font-weight:800;font-size:1rem;transition:.18s;background:var(--panel)}
+.acc-h:hover{background:var(--soft)}
+.acc-h .em{width:34px;height:34px;border-radius:10px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;border:1px solid var(--line-2)}
+.acc-h .chev{margin-left:auto;transition:transform .25s;color:var(--text-m);font-size:1.1rem}
+.acc.open .acc-h{background:var(--soft);color:var(--accent)}
+.acc.open .acc-h .chev{transform:rotate(90deg)}
+.acc-b{display:none;padding:4px 18px 18px}
+.acc.open .acc-b{display:block;animation:fade .3s ease}
+.acc-b p{color:var(--text-2);margin:8px 0}
+.acc-b h4{font-size:.95rem;font-weight:800;color:var(--accent-2);margin:14px 0 4px}
+.graphbox{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;text-align:center}
+.graphbox canvas{max-width:100%;height:auto}
+.graphbox .cap{font-size:.76rem;color:var(--text-m);margin-top:4px;font-weight:700}
+/* worked examples inside theory */
+.ejemplo{border:1px solid var(--line-2);border-radius:12px;overflow:hidden;margin:12px 0;background:var(--panel-2)}
+.ejemplo .eh{background:var(--soft);padding:9px 14px;font-weight:800;font-size:.9rem;color:var(--accent)}
+.ejemplo .eb{padding:12px 15px}
+.paso{margin:9px 0;padding-left:14px;border-left:2px dashed var(--line-2)}
+.paso .pt{font-weight:800;font-size:.82rem;color:var(--accent-2);display:block;margin-bottom:2px}
+.res{background:var(--eq-bg);border:1px solid var(--eq-line);border-radius:10px;padding:9px 13px;margin-top:8px;font-weight:700;font-family:var(--eqfont);font-size:1.02rem}
+.res .ok{color:var(--ok)}
+/* buttons */
+.btn{border:none;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;font-size:.82rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.18s}
+.btn-pdf{background:rgba(220,38,38,.09);color:var(--bad);border:1px solid rgba(220,38,38,.24)}
+.btn-pdf:hover{background:rgba(220,38,38,.16);border-color:rgba(220,38,38,.4);transform:translateY(-1px)}
+.btn-g{background:var(--soft);color:var(--accent);border:1px solid var(--line-2)}
+.btn-g:hover{background:rgba(37,99,235,.12);border-color:var(--accent);transform:translateY(-1px)}
+.btn-p{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(37,99,235,.3)}
+.btn-p:hover{transform:translateY(-1px);box-shadow:var(--sh-lg)}
+.btn-o{background:var(--panel-2);border:1px solid var(--line-2);color:var(--text-2)}
+.btn-o:hover{color:var(--accent);border-color:var(--accent)}
+.btn-o.active{background:var(--grad);color:#fff;border-color:transparent}
+/* exercises */
+.exbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:14px}
+.exbar .grp{display:flex;gap:5px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px;box-shadow:var(--sh)}
+.excard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 17px;margin-bottom:12px;box-shadow:var(--sh)}
+.excard .xh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px}
+.excard .xn{display:flex;align-items:center;gap:8px;font-weight:800}
+.excard .xn .num{width:28px;height:28px;border-radius:9px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.82rem;flex-shrink:0}
+.pill{font-size:.66rem;font-weight:800;padding:2px 9px;border-radius:20px;letter-spacing:.3px}
+.pill.f{background:rgba(5,150,105,.14);color:var(--ok)}
+.pill.m{background:rgba(217,119,6,.15);color:var(--warn)}
+.pill.d{background:rgba(220,38,38,.14);color:var(--bad)}
+.excard .enun{color:var(--text-2);margin:4px 0 10px}
+.excard .sol{display:none;margin-top:10px;border-top:1px dashed var(--line-2);padding-top:10px}
+.excard.open .sol{display:block;animation:fade .3s ease}
+.xactions{display:flex;gap:8px;flex-wrap:wrap}
+/* quiz */
+.qcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 17px;margin-bottom:12px;box-shadow:var(--sh)}
+.qcard .qq{font-weight:700;margin-bottom:9px;display:flex;gap:9px}
+.qcard .qq .num{width:26px;height:26px;border-radius:8px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.78rem;flex-shrink:0}
+.qcat{font-size:.64rem;font-weight:800;padding:2px 8px;border-radius:20px;background:var(--soft);color:var(--accent-2);border:1px solid var(--line-2);margin-left:auto}
+.opts{list-style:none;padding:0;margin:0}
+.opts li{padding:9px 12px;margin:5px 0;border:1.4px solid var(--line);border-radius:10px;background:var(--panel-2);display:flex;gap:9px;align-items:center;font-size:.9rem;cursor:pointer;transition:.15s}
+.opts li:hover{border-color:var(--accent)}
+.opts li .lt{width:24px;height:24px;border-radius:7px;background:var(--soft);color:var(--text-2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78rem;flex-shrink:0}
+.opts li.correct{border-color:var(--ok);background:rgba(5,150,105,.1)}
+.opts li.correct .lt{background:var(--ok);color:#fff}
+.opts li.wrong{border-color:var(--bad);background:rgba(220,38,38,.08)}
+.opts li.wrong .lt{background:var(--bad);color:#fff}
+.opts li.reveal .whyx{margin-left:auto;font-size:.72rem;color:var(--text-m);max-width:48%;text-align:right}
+.exp{margin-top:8px;background:var(--eq-bg);border:1px solid var(--eq-line);border-radius:10px;padding:9px 13px;font-size:.86rem;color:var(--text-2);display:none}
+.qcard.answered .exp{display:block;animation:fade .3s ease}
+.exp b{color:var(--ok)}
+.quiz-score{position:sticky;top:58px;z-index:30;background:var(--panel);border:1px solid var(--line-2);border-radius:12px;padding:10px 15px;margin-bottom:14px;display:flex;align-items:center;gap:12px;box-shadow:var(--sh);flex-wrap:wrap}
+.quiz-score b{color:var(--accent);font-size:1.05rem}
+/* calculator */
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.calc-panel{background:var(--panel-2);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.calc-panel h3{font-size:.92rem;font-weight:800;color:var(--accent);margin-bottom:6px;display:flex;align-items:center;gap:7px}
+@media(max-width:900px){.calc-grid{grid-template-columns:1fr}}
+.calc-mode{display:flex;gap:6px;margin-bottom:12px}
+.calc-mode button{flex:1;justify-content:center}
+.field{margin:10px 0}
+.field label{display:block;font-size:.78rem;font-weight:800;color:var(--text-2);margin-bottom:4px}
+.field input,.field select{width:100%;padding:9px 12px;border:1.5px solid var(--line-2);border-radius:10px;background:var(--panel);color:var(--text);font:inherit;font-size:.95rem;outline:none}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.field .hint{font-size:.72rem;color:var(--text-m);margin-top:3px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.resbox{background:var(--eq-bg);border:1px solid var(--eq-line);border-radius:14px;padding:14px 16px;margin-top:6px}
+.resrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--eq-line);font-family:var(--eqfont)}
+.resrow:last-child{border-bottom:none}
+.resrow .k{font-weight:700;color:var(--text-2);font-family:'Segoe UI',sans-serif;font-size:.85rem}
+.resrow .v{font-weight:800;color:var(--accent);text-align:right}
+.typebadge{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:.92rem;color:#fff;background:var(--grad);padding:6px 13px;border-radius:20px;margin-bottom:8px}
+.termsline{font-family:var(--eqfont);font-size:1.02rem;background:var(--panel);border:1px solid var(--line-2);border-radius:10px;padding:9px 12px;margin:8px 0;word-break:break-word}
+.calc-pasos{margin-top:6px}
+.emptyhint{color:var(--text-m);font-style:italic;text-align:center;padding:30px 10px}
+/* glossary */
+.glos-search{width:100%;padding:11px 15px;border:1.5px solid var(--line-2);border-radius:12px;background:var(--panel);color:var(--text);font:inherit;font-size:.95rem;margin-bottom:14px;outline:none}
+.glos-search:focus{border-color:var(--accent)}
+.glos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.glos-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;box-shadow:var(--sh);border-left:3px solid var(--accent)}
+.glos-card b{color:var(--accent);display:block;margin-bottom:3px;font-size:.95rem}
+.glos-card span{color:var(--text-2);font-size:.85rem}
+/* generator */
+.gen-out{margin-top:16px}
+.foot{text-align:center;color:var(--text-m);font-size:.78rem;margin-top:30px}
+.foot b{color:var(--accent)}
+.note{font-size:.8rem;color:var(--text-m);font-style:italic}
+.figlink{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;transition:.2s;text-align:center;box-shadow:var(--sh)}
+.figlink:hover{transform:translateY(-4px);box-shadow:var(--sh-lg);border-color:var(--line-2)}
+.figlink .em{font-size:38px;display:block;margin-bottom:6px}
+.figlink b{font-size:.98rem;display:block;color:var(--text)}
+.figlink span{font-size:.75rem;color:var(--text-m)}
+.credit-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:640px){.credit-list{grid-template-columns:1fr}.row2{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+.src{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-size:.84rem;color:var(--text-2);margin:6px 0}
+@media(max-width:760px){
+  .app{overflow:visible}
+  .sidebar{position:fixed;left:0;top:0;box-shadow:var(--sh-lg)}
+  .sidebar.collapsed{width:0;margin-left:0}
+  .ov{position:fixed;inset:0;background:rgba(8,12,24,.5);z-index:45;display:none}
+  .ov.show{display:block}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">🔢</div>
+      <div>Sucesiones<br><small>MATEMÁTICAS · OFFLINE</small></div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="navlbl">Navegación</div>
+      <button data-sec="inicio" class="active">🏠 Inicio</button>
+      <button data-sec="teoria">📖 Teoría</button>
+      <button data-sec="calc">🧮 Calculadora de Sucesiones</button>
+      <button data-sec="ejercicios">✏️ Ejercicios Resueltos</button>
+      <button data-sec="banco">📝 Banco de Preguntas</button>
+      <button data-sec="generador">🎲 Generador Aleatorio</button>
+      <button data-sec="glosario">📚 Glosario Matemático</button>
+      <button data-sec="creditos">⭐ Créditos</button>
+    </nav>
+    <div class="side-foot">
+      <span class="lbl" id="themeLbl">Modo claro</span>
+      <button class="tbtn" id="themeBtn" title="Cambiar tema">🌙</button>
+    </div>
+  </aside>
+  <div class="ov" id="ov"></div>
+  <main class="main" id="main">
+    <div class="topbar">
+      <button class="burger" id="burger" title="Menú">☰</button>
+      <div class="tt" id="topTitle">Inicio<small>Sucesiones Matemáticas</small></div>
+    </div>
+    <div class="wrap">
+
+      <!-- ========== INICIO ========== -->
+      <section class="sec show" id="inicio">
+        <div class="hero">
+          <span class="deco">∑</span>
+          <h1>Sucesiones Matemáticas</h1>
+          <p>Una aplicación educativa completa y 100% offline: teoría clara con gráficos y tablas, una calculadora que identifica el tipo de sucesión y explica el procedimiento paso a paso, ejercicios resueltos, banco de preguntas, generador aleatorio y glosario. Todo exportable a PDF.</p>
+        </div>
+        <div class="card">
+          <h2>👋 ¿Qué encontrarás aquí?</h2>
+          <p>Navega con el menú lateral. Cada módulo está pensado para aprender y practicar sucesiones desde lo más básico hasta las sucesiones notables.</p>
+          <div class="grid-cards" style="margin-top:14px">
+            <div class="figlink" onclick="go('teoria')"><span class="em">📖</span><b>Teoría</b><span>Acordeones con explicaciones, tablas y gráficos</span></div>
+            <div class="figlink" onclick="go('calc')"><span class="em">🧮</span><b>Calculadora</b><span>Detecta el tipo, halla el término n y la suma</span></div>
+            <div class="figlink" onclick="go('ejercicios')"><span class="em">✏️</span><b>12 Ejercicios</b><span>Fáciles, medios y difíciles con solución</span></div>
+            <div class="figlink" onclick="go('banco')"><span class="em">📝</span><b>30 Preguntas</b><span>Conceptuales, de cálculo e interpretación</span></div>
+            <div class="figlink" onclick="go('generador')"><span class="em">🎲</span><b>Generador</b><span>Ejercicios aleatorios por nivel</span></div>
+            <div class="figlink" onclick="go('glosario')"><span class="em">📚</span><b>Glosario</b><span>Más de 40 términos matemáticos</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>🔎 ¿Qué es una sucesión?</h2>
+          <p>Una <strong>sucesión</strong> es un <strong>conjunto ordenado</strong> de números (llamados <em>términos</em>) que siguen una <strong>regla o patrón</strong>. A cada posición le corresponde un término, y ese orden es lo que la distingue de un simple conjunto.</p>
+          <div class="formula"><span class="lbl">EJEMPLO</span> 2, 4, 6, 8, 10, … &nbsp;→&nbsp; a<sub>n</sub> = 2n</div>
+          <div class="graphbox"><canvas id="cvHome" width="640" height="220"></canvas><div class="cap">Representación de la sucesión a<sub>n</sub> = 2n (primeros 10 términos)</div></div>
+        </div>
+        <div class="foot">Aplicación offline · Sin conexión ni dependencias externas · Contenido basado en fuentes como <b>Conceptos Matemáticos</b> y <b>Superprof</b></div>
+      </section>
+
+      <!-- ========== TEORIA ========== -->
+      <section class="sec" id="teoria">
+        <div class="hero"><span class="deco">📖</span><h1>Teoría</h1><p>Todo el marco conceptual de las sucesiones, organizado en acordeones. Cada tema incluye explicación sencilla, tablas, gráficos y ejemplos desarrollados. Haz clic en cada título para desplegarlo.</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+          <button class="btn btn-g" onclick="allAcc(true)">➕ Expandir todo</button>
+          <button class="btn btn-g" onclick="allAcc(false)">➖ Contraer todo</button>
+          <button class="btn btn-pdf" onclick="pdfTeoria()">🖨️ Imprimir teoría en PDF</button>
+        </div>
+        <div id="teoriaBox"></div>
+      </section>
+
+      <!-- ========== CALCULADORA ========== -->
+      <section class="sec" id="calc">
+        <div class="hero"><span class="deco">🧮</span><h1>Calculadora de Sucesiones</h1><p>Escribe los primeros términos y la calculadora identificará el tipo de sucesión, hallará el primer término, la diferencia o razón, la fórmula general, generará términos, calculará la suma y mostrará el procedimiento paso a paso con su gráfica.</p></div>
+        <div class="calc-mode">
+          <button class="btn btn-o active" id="mA" onclick="calcMode('A')">🔎 Analizar términos</button>
+          <button class="btn btn-o" id="mB" onclick="calcMode('B')">⚙️ Construir por parámetros</button>
+        </div>
+        <div class="calc-grid">
+          <div class="calc-panel">
+            <div id="panelA">
+              <h3>🔢 Términos de la sucesión</h3>
+              <div class="field">
+                <label>Escribe los términos separados por comas</label>
+                <input id="inTerms" value="3, 7, 11, 15, 19" placeholder="ej: 2, 4, 6, 8">
+                <div class="hint">Mínimo 3 términos. Acepta enteros, decimales y negativos.</div>
+              </div>
+              <div class="field">
+                <label>¿Hasta qué término n calcular? (para término n y suma)</label>
+                <input id="inN" type="number" value="10" min="1" max="500">
+              </div>
+              <button class="btn btn-p" style="width:100%;justify-content:center" onclick="runCalc()">🧮 Analizar y calcular</button>
+            </div>
+            <div id="panelB" style="display:none">
+              <h3>⚙️ Construir sucesión</h3>
+              <div class="field">
+                <label>Tipo de sucesión</label>
+                <select id="bType" onchange="bTypeChange()">
+                  <option value="arit">Aritmética (a₁, d)</option>
+                  <option value="geom">Geométrica (a₁, r)</option>
+                  <option value="cuad">Cuadrática (an² + bn + c)</option>
+                </select>
+              </div>
+              <div class="row2">
+                <div class="field"><label id="lb1">Primer término a₁</label><input id="bP1" type="number" value="5"></div>
+                <div class="field"><label id="lb2">Diferencia d</label><input id="bP2" type="number" value="3"></div>
+              </div>
+              <div class="row2" id="rowC" style="display:none">
+                <div class="field"><label>Coeficiente c</label><input id="bP3" type="number" value="0"></div>
+                <div class="field"></div>
+              </div>
+              <div class="field"><label>Número de términos n</label><input id="bN" type="number" value="10" min="1" max="500"></div>
+              <button class="btn btn-p" style="width:100%;justify-content:center" onclick="runBuild()">⚙️ Generar y analizar</button>
+            </div>
+          </div>
+          <div class="calc-panel">
+            <h3>📈 Gráfica (Canvas)</h3>
+            <div class="graphbox" style="background:var(--panel)"><canvas id="cvCalc" width="640" height="300"></canvas></div>
+          </div>
+        </div>
+        <div id="calcResult"></div>
+      </section>
+
+      <!-- ========== EJERCICIOS ========== -->
+      <section class="sec" id="ejercicios">
+        <div class="hero"><span class="deco">✏️</span><h1>Ejercicios Resueltos</h1><p>12 ejercicios en tres niveles de dificultad. Cada uno con enunciado, solución paso a paso desplegable y exportación a PDF.</p></div>
+        <div class="exbar">
+          <div class="grp">
+            <button class="btn btn-o active" data-lvl="all" onclick="filtEj('all',this)">Todos</button>
+            <button class="btn btn-o" data-lvl="f" onclick="filtEj('f',this)">🟢 Fáciles</button>
+            <button class="btn btn-o" data-lvl="m" onclick="filtEj('m',this)">🟠 Medios</button>
+            <button class="btn btn-o" data-lvl="d" onclick="filtEj('d',this)">🔴 Difíciles</button>
+          </div>
+          <button class="btn btn-pdf" onclick="pdfTodosEj()">📄 PDF de todos</button>
+        </div>
+        <div id="ejBox"></div>
+      </section>
+
+      <!-- ========== BANCO ========== -->
+      <section class="sec" id="banco">
+        <div class="hero"><span class="deco">📝</span><h1>Banco de Preguntas</h1><p>30 preguntas de selección múltiple con única respuesta: 10 conceptuales, 10 de cálculo y 10 de interpretación. Marca tu opción y verás la explicación de la respuesta correcta y por qué las demás no lo son.</p></div>
+        <div class="quiz-score">
+          <span>Puntaje: <b id="scoreV">0 / 0</b></span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-left:auto">
+            <button class="btn btn-o active" data-cat="all" onclick="filtQ('all',this)">Todas</button>
+            <button class="btn btn-o" data-cat="con" onclick="filtQ('con',this)">Conceptuales</button>
+            <button class="btn btn-o" data-cat="cal" onclick="filtQ('cal',this)">Cálculo</button>
+            <button class="btn btn-o" data-cat="int" onclick="filtQ('int',this)">Interpretación</button>
+          </div>
+          <button class="btn btn-g" onclick="resetQuiz()">🔄 Reiniciar</button>
+          <button class="btn btn-pdf" onclick="pdfBanco()">📄 PDF banco</button>
+        </div>
+        <div id="bancoBox"></div>
+      </section>
+
+      <!-- ========== GENERADOR ========== -->
+      <section class="sec" id="generador">
+        <div class="hero"><span class="deco">🎲</span><h1>Generador Aleatorio de Sucesiones</h1><p>Crea ejercicios nuevos cada vez, del nivel que elijas, con solución paso a paso y exportación a PDF. Ideal para practicar o para preparar talleres.</p></div>
+        <div class="card">
+          <div class="row2">
+            <div class="field">
+              <label>Nivel</label>
+              <select id="genLvl">
+                <option value="f">🟢 Fácil (aritméticas y geométricas simples)</option>
+                <option value="m">🟠 Medio (razones/negativos, hallar término n)</option>
+                <option value="d">🔴 Difícil (cuadráticas, sumas y fórmula general)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Tipo</label>
+              <select id="genTipo">
+                <option value="auto">Aleatorio</option>
+                <option value="arit">Aritmética</option>
+                <option value="geom">Geométrica</option>
+                <option value="cuad">Cuadrática</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-p" onclick="generar()">🎲 Generar ejercicio</button>
+          <div class="gen-out" id="genOut"><div class="emptyhint">Pulsa «Generar ejercicio» para crear uno nuevo.</div></div>
+        </div>
+      </section>
+
+      <!-- ========== GLOSARIO ========== -->
+      <section class="sec" id="glosario">
+        <div class="hero"><span class="deco">📚</span><h1>Glosario Matemático</h1><p>Más de 40 términos clave sobre sucesiones y su entorno, definidos con lenguaje sencillo. Usa el buscador para encontrar cualquier concepto.</p></div>
+        <input class="glos-search" id="glosSearch" placeholder="🔎 Buscar término (ej: razón, acotada, recursiva)..." oninput="renderGlos()">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="btn btn-pdf" onclick="pdfGlos()">📄 PDF del glosario</button></div>
+        <div class="glos-grid" id="glosBox"></div>
+      </section>
+
+      <!-- ========== CREDITOS ========== -->
+      <section class="sec" id="creditos">
+        <div class="hero"><span class="deco">⭐</span><h1>Créditos</h1><p>Aplicación educativa de Sucesiones Matemáticas, diseñada para funcionar completamente offline en el aula.</p></div>
+        <div class="card">
+          <h2>ℹ️ Acerca de</h2>
+          <p><strong>Sucesiones Matemáticas v1</strong> — herramienta de estudio y práctica en un único archivo HTML, sin dependencias externas ni conexión a internet. Incluye teoría, calculadora inteligente, ejercicios, banco de preguntas, generador aleatorio y glosario.</p>
+          <h3>🛠️ Características técnicas</h3>
+          <ul class="clean">
+            <li><b>100% offline:</b> un solo archivo, sin librerías externas.</li>
+            <li><b>Gráficas con Canvas:</b> dibujadas por código, sin imágenes.</li>
+            <li><b>Exportación a PDF:</b> vía la ventana de impresión del navegador (Guardar como PDF), disponible sin conexión.</li>
+            <li><b>Modo claro/oscuro:</b> se recuerda tu preferencia.</li>
+            <li><b>Diseño responsive:</b> se adapta a computador, tablet y móvil.</li>
+          </ul>
+          <h3>📚 Fuentes de contenido</h3>
+          <div class="src">Contenido conceptual basado en fuentes matemáticas confiables como <b>Conceptos Matemáticos</b>, <b>Superprof</b>, además de material estándar de matemáticas de educación media (progresiones aritméticas y geométricas, sucesión de Fibonacci, números figurados y factoriales).</div>
+          <h3>👨‍🏫 Uso pedagógico</h3>
+          <p>Pensada para docentes y estudiantes de educación básica y media. Puede proyectarse en clase, usarse en las salas de cómputo o compartirse por USB para trabajo autónomo sin internet.</p>
+          <div class="foot" style="margin-top:22px">Hecho con 💙 para el aprendizaje de las matemáticas · Sucesiones Matemáticas v1 · 2026</div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   NAVEGACIÓN / TEMA / SIDEBAR
+   ============================================================ */
+var TITLES={inicio:['Inicio','Sucesiones Matemáticas'],teoria:['Teoría','Marco conceptual'],calc:['Calculadora','Análisis de sucesiones'],ejercicios:['Ejercicios Resueltos','12 problemas'],banco:['Banco de Preguntas','30 preguntas'],generador:['Generador Aleatorio','Práctica infinita'],glosario:['Glosario','+40 términos'],creditos:['Créditos','Acerca de']};
+function go(id){
+  document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('show');});
+  document.getElementById(id).classList.add('show');
+  document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('active',b.dataset.sec===id);});
+  var t=TITLES[id]||['',''];
+  document.getElementById('topTitle').innerHTML=t[0]+'<small>'+t[1]+'</small>';
+  document.getElementById('main').scrollTop=0;
+  if(window.innerWidth<=760){closeSidebar();}
+  if(id==='inicio')drawSeq('cvHome',[2,4,6,8,10,12,14,16,18,20]);
+}
+document.getElementById('nav').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.sec)go(b.dataset.sec);});
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('collapsed');document.getElementById('ov').classList.toggle('show',!document.getElementById('sidebar').classList.contains('collapsed')&&window.innerWidth<=760);}
+function closeSidebar(){document.getElementById('sidebar').classList.add('collapsed');document.getElementById('ov').classList.remove('show');}
+document.getElementById('burger').onclick=toggleSidebar;
+document.getElementById('ov').onclick=closeSidebar;
+if(window.innerWidth<=760)document.getElementById('sidebar').classList.add('collapsed');
+
+var THEME=localStorage.getItem('suc-theme')||'light';
+function applyTheme(){document.documentElement.setAttribute('data-theme',THEME);document.getElementById('themeBtn').textContent=THEME==='dark'?'☀️':'🌙';document.getElementById('themeLbl').textContent=THEME==='dark'?'Modo oscuro':'Modo claro';redrawAll();}
+document.getElementById('themeBtn').onclick=function(){THEME=THEME==='dark'?'light':'dark';localStorage.setItem('suc-theme',THEME);applyTheme();};
+applyTheme();
+
+/* ============================================================
+   UTILIDADES MATEMÁTICAS
+   ============================================================ */
+function round(x){return Math.round(x*1e6)/1e6;}
+function nearInt(x){return Math.abs(x-Math.round(x))<1e-7;}
+function fmt(x){x=round(x);if(nearInt(x))return String(Math.round(x));return String(x);}
+function fmtSigned(x){x=round(x);return (x<0?' − ':' + ')+fmt(Math.abs(x));}
+function diffs(a){var r=[];for(var i=1;i<a.length;i++)r.push(a[i]-a[i-1]);return r;}
+function allEqual(a){if(!a.length)return false;for(var i=1;i<a.length;i++)if(Math.abs(a[i]-a[0])>1e-7)return false;return true;}
+function parseTerms(str){return str.split(/[,;\s]+/).map(function(s){return s.trim();}).filter(function(s){return s!=='';}).map(Number).filter(function(x){return !isNaN(x);});}
+var PRIMES=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97,101,103,107,109,113];
+function isPrime(n){if(n<2)return false;for(var i=2;i*i<=n;i++)if(n%i===0)return false;return true;}
+/* Gauss para ajustar polinomio */
+function gauss(M,b){var n=b.length,i,j,k;for(i=0;i<n;i++){var p=i;for(k=i+1;k<n;k++)if(Math.abs(M[k][i])>Math.abs(M[p][i]))p=k;var tm=M[i];M[i]=M[p];M[p]=tm;var tb=b[i];b[i]=b[p];b[p]=tb;if(Math.abs(M[i][i])<1e-12)return null;for(k=i+1;k<n;k++){var f=M[k][i]/M[i][i];for(j=i;j<n;j++)M[k][j]-=f*M[i][j];b[k]-=f*b[i];}}var x=new Array(n);for(i=n-1;i>=0;i--){var s=b[i];for(j=i+1;j<n;j++)s-=M[i][j]*x[j];x[i]=s/M[i][i];}return x;}
+function polyFit(vals,deg){var m=deg+1,M=[],b=[];for(var i=0;i<m;i++){var row=[],n=i+1;for(var j=deg;j>=0;j--)row.push(Math.pow(n,j));M.push(row);b.push(vals[i]);}return gauss(M,b);}
+function polyVal(coef,n){var deg=coef.length-1,s=0;for(var j=0;j<coef.length;j++)s+=coef[j]*Math.pow(n,deg-j);return s;}
+/* construye término n^k con superíndices */
+function powHtml(v){return v===1?'n':'n<sup>'+v+'</sup>';}
+function polyHtml(coef){var deg=coef.length-1,parts=[],first=true;for(var j=0;j<coef.length;j++){var c=round(coef[j]),p=deg-j;if(Math.abs(c)<1e-9)continue;var term='';if(p===0)term=fmt(Math.abs(c));else{var cc=(Math.abs(Math.abs(c)-1)<1e-9)?'':fmt(Math.abs(c));term=cc+powHtml(p);}if(first){parts.push((c<0?'−':'')+term);first=false;}else parts.push((c<0?' − ':' + ')+term);}return parts.length?parts.join(''):'0';}
+
+/* ============================================================
+   ANALIZADOR DE SUCESIONES
+   ============================================================ */
+function analyze(arr){
+  var n=arr.length, steps=[], R={ok:true,terms:arr.slice()};
+  if(n<2){return {ok:false,msg:'Escribe al menos 3 términos para poder identificar el patrón.'};}
+  // 1. constante
+  if(allEqual(arr)){
+    var c=arr[0];
+    R.type='constante';R.name='Sucesión constante';R.emoji='➖';
+    R.a1=c;R.formulaHtml='a<sub>n</sub> = '+fmt(c);
+    R.nth=function(k){return c;};R.sum=function(k){return c*k;};
+    R.extra=[['Valor constante',fmt(c)]];
+    steps.push({t:'Observar los términos',h:'Todos los términos son iguales a <b>'+fmt(c)+'</b>.'});
+    steps.push({t:'Término general',h:'Como no cambia, a<sub>n</sub> = '+fmt(c)+' para todo n.'});
+    steps.push({t:'Suma de n términos',h:'S<sub>n</sub> = n · '+fmt(c)});
+    R.steps=steps;return R;
+  }
+  var d1=diffs(arr);
+  // 2. aritmética
+  if(allEqual(d1)){
+    var d=d1[0],a1=arr[0];
+    R.type='aritmetica';R.name='Sucesión aritmética (progresión aritmética)';R.emoji='➕';
+    R.a1=a1;R.d=d;
+    R.formulaHtml='a<sub>n</sub> = '+fmt(a1)+fmtSigned(d)+'(n − 1)';
+    R.nth=function(k){return a1+(k-1)*d;};
+    R.sum=function(k){return k*(2*a1+(k-1)*d)/2;};
+    R.extra=[['Primer término a₁',fmt(a1)],['Diferencia común d',fmt(d)]];
+    steps.push({t:'Calcular la diferencia',h:'Restamos términos consecutivos: '+arr[1]+' − '+arr[0]+' = <b>'+fmt(d)+'</b>. La diferencia es constante ⇒ es aritmética.'});
+    steps.push({t:'Aplicar la fórmula del término general',h:'a<sub>n</sub> = a₁ + (n − 1)·d = '+fmt(a1)+fmtSigned(d)+'(n − 1)'});
+    var simp=a1-d;steps.push({t:'Simplificar',h:'a<sub>n</sub> = '+fmt(d)+'n'+fmtSigned(simp)});
+    steps.push({t:'Suma de los n primeros',h:'S<sub>n</sub> = n·(a₁ + a<sub>n</sub>)/2'});
+    R.steps=steps;return R;
+  }
+  // 3. geométrica
+  var allNZ=arr.every(function(x){return Math.abs(x)>1e-9;});
+  if(allNZ){
+    var ratios=[];for(var i=1;i<n;i++)ratios.push(arr[i]/arr[i-1]);
+    if(allEqual(ratios)){
+      var r=ratios[0],g1=arr[0];
+      R.type='geometrica';R.name='Sucesión geométrica (progresión geométrica)';R.emoji='✖️';
+      R.a1=g1;R.r=r;
+      R.formulaHtml='a<sub>n</sub> = '+fmt(g1)+' · ('+fmt(r)+')<sup>n−1</sup>';
+      R.nth=function(k){return g1*Math.pow(r,k-1);};
+      R.sum=function(k){return Math.abs(r-1)<1e-9?g1*k:g1*(Math.pow(r,k)-1)/(r-1);};
+      R.extra=[['Primer término a₁',fmt(g1)],['Razón r',fmt(r)]];
+      steps.push({t:'Calcular la razón',h:'Dividimos términos consecutivos: '+arr[1]+' / '+arr[0]+' = <b>'+fmt(r)+'</b>. La razón es constante ⇒ es geométrica.'});
+      steps.push({t:'Término general',h:'a<sub>n</sub> = a₁ · r<sup>n−1</sup> = '+fmt(g1)+' · ('+fmt(r)+')<sup>n−1</sup>'});
+      steps.push({t:'Suma de los n primeros (r ≠ 1)',h:'S<sub>n</sub> = a₁·(r<sup>n</sup> − 1)/(r − 1)'});
+      R.steps=steps;return R;
+    }
+    // 4. armónica (recíprocos en progresión aritmética) — tolerancia relativa por decimales redondeados
+    var inv=arr.map(function(x){return 1/x;}),di=diffs(inv);
+    var diMax=Math.max.apply(null,di),diMin=Math.min.apply(null,di),diAvg=(diMax+diMin)/2;
+    var harmOk=Math.abs(diAvg)>1e-9&&(diMax-diMin)<=Math.abs(diAvg)*1e-2+1e-9;
+    if(harmOk){
+      var b1=round(inv[0]),db=round(diAvg);
+      R.type='armonica';R.name='Sucesión armónica';R.emoji='🎵';
+      R.a1=arr[0];
+      R.formulaHtml='a<sub>n</sub> = 1 / ('+fmt(b1)+fmtSigned(db)+'(n − 1))';
+      R.nth=function(k){return 1/(b1+(k-1)*db);};
+      R.sum=null;
+      R.extra=[['Tipo','Los inversos forman una progresión aritmética']];
+      steps.push({t:'Invertir los términos',h:'1/a<sub>n</sub>: '+inv.map(fmt).join(', ')+' …'});
+      steps.push({t:'Verificar',h:'Los inversos crecen de forma constante (diferencia '+fmt(db)+') ⇒ la original es armónica.'});
+      R.steps=steps;return R;
+    }
+  }
+  // 5. factorial
+  if(n>=3&&arr[0]!==0){
+    var facOk=true;for(var i=1;i<n;i++){if(Math.abs(arr[i]-arr[i-1]*(i+1))>1e-6){facOk=false;break;}}
+    // detecta 1,2,6,24 (a1=1) o desplazado
+    if(facOk&&Math.abs(arr[0]-1)<1e-6){
+      R.type='factorial';R.name='Sucesión factorial';R.emoji='❗';
+      R.a1=1;R.formulaHtml='a<sub>n</sub> = n!';
+      R.nth=function(k){var f=1;for(var j=2;j<=k;j++)f*=j;return f;};R.sum=null;
+      R.extra=[['Regla','Cada término = anterior × su posición']];
+      steps.push({t:'Comparar con factoriales',h:'1, 2, 6, 24, 120 … = 1!, 2!, 3!, 4!, 5!'});
+      steps.push({t:'Término general',h:'a<sub>n</sub> = n! = 1·2·3·…·n'});
+      R.steps=steps;return R;
+    }
+  }
+  // 6. Fibonacci-like
+  if(n>=4){
+    var fibOk=true;for(var i=2;i<n;i++){if(Math.abs(arr[i]-(arr[i-1]+arr[i-2]))>1e-6){fibOk=false;break;}}
+    if(fibOk){
+      R.type='fibonacci';R.name='Sucesión tipo Fibonacci (recursiva)';R.emoji='🐚';
+      R.a1=arr[0];
+      R.formulaHtml='a<sub>n</sub> = a<sub>n−1</sub> + a<sub>n−2</sub>';
+      var f0=arr[0],f1=arr[1];
+      R.nth=function(k){if(k===1)return f0;if(k===2)return f1;var p=f0,q=f1;for(var j=3;j<=k;j++){var t=p+q;p=q;q=t;}return q;};
+      R.sum=null;R.recBase=[f0,f1];
+      R.extra=[['Términos iniciales',fmt(f0)+', '+fmt(f1)],['Regla','Cada término es la suma de los dos anteriores']];
+      steps.push({t:'Buscar la relación',h:arr[0]+' + '+arr[1]+' = '+arr[2]+'; '+arr[1]+' + '+arr[2]+' = '+arr[3]+' ✓'});
+      steps.push({t:'Definición recursiva',h:'a₁ = '+fmt(f0)+', a₂ = '+fmt(f1)+', a<sub>n</sub> = a<sub>n−1</sub> + a<sub>n−2</sub>'});
+      R.steps=steps;return R;
+    }
+  }
+  // 7. cuadrática (2ª diferencia constante)
+  if(n>=3){
+    var d2=diffs(d1);
+    if(allEqual(d2)&&Math.abs(d2[0])>1e-9){
+      var coef=polyFit(arr,2);
+      if(coef){
+        R.type='cuadratica';R.name='Sucesión cuadrática';R.emoji='📐';
+        R.a1=arr[0];R.formulaHtml='a<sub>n</sub> = '+polyHtml(coef);
+        R.nth=function(k){return polyVal(coef,k);};
+        R.sum=function(k){var s=0;for(var j=1;j<=k;j++)s+=polyVal(coef,j);return s;};
+        var isSq=Math.abs(coef[0]-1)<1e-6&&Math.abs(coef[1])<1e-6&&Math.abs(coef[2])<1e-6;
+        var isTri=Math.abs(coef[0]-0.5)<1e-6&&Math.abs(coef[1]-0.5)<1e-6&&Math.abs(coef[2])<1e-6;
+        if(isSq){R.name='Cuadrados perfectos (cuadrática)';R.emoji='🟦';}
+        if(isTri){R.name='Números triangulares (cuadrática)';R.emoji='🔺';R.formulaHtml='a<sub>n</sub> = n(n + 1)/2';}
+        R.extra=[['2ª diferencia constante',fmt(d2[0])],['Coef. líder a',fmt(coef[0])]];
+        steps.push({t:'Primeras diferencias',h:d1.map(fmt).join(', ')+' (no son constantes)'});
+        steps.push({t:'Segundas diferencias',h:d2.map(fmt).join(', ')+' → constantes ⇒ cuadrática'});
+        steps.push({t:'Coeficiente líder',h:'a = (2ª diferencia)/2 = '+fmt(d2[0])+'/2 = '+fmt(coef[0])});
+        steps.push({t:'Fórmula general',h:'a<sub>n</sub> = '+polyHtml(coef)});
+        R.steps=steps;return R;
+      }
+    }
+  }
+  // 8. cúbica (3ª diferencia constante)
+  if(n>=4){
+    var d3=diffs(diffs(d1));
+    if(allEqual(d3)&&Math.abs(d3[0])>1e-9){
+      var coefC=polyFit(arr,3);
+      if(coefC){
+        R.type='cubica';R.name='Sucesión cúbica';R.emoji='🧊';
+        R.a1=arr[0];R.formulaHtml='a<sub>n</sub> = '+polyHtml(coefC);
+        R.nth=function(k){return polyVal(coefC,k);};
+        R.sum=function(k){var s=0;for(var j=1;j<=k;j++)s+=polyVal(coefC,j);return s;};
+        R.extra=[['3ª diferencia constante',fmt(d3[0])],['Coef. líder',fmt(coefC[0])]];
+        steps.push({t:'Diferencias sucesivas',h:'La 3ª diferencia es constante ('+fmt(d3[0])+') ⇒ cúbica'});
+        steps.push({t:'Fórmula general',h:'a<sub>n</sub> = '+polyHtml(coefC)});
+        R.steps=steps;return R;
+      }
+    }
+  }
+  // 9. primos
+  var pOk=true;for(var i=0;i<n;i++){if(arr[i]!==PRIMES[i]){pOk=false;break;}}
+  if(pOk){
+    R.type='primos';R.name='Sucesión de números primos';R.emoji='🔱';
+    R.a1=2;R.formulaHtml='a<sub>n</sub> = n-ésimo número primo';
+    R.nth=function(k){var c=0,x=1;while(c<k){x++;if(isPrime(x))c++;}return x;};R.sum=null;
+    R.extra=[['Definición','Números con exactamente dos divisores: 1 y ellos mismos']];
+    steps.push({t:'Identificar',h:'2, 3, 5, 7, 11, 13 … no siguen un patrón algebraico simple; son los primos.'});
+    R.steps=steps;return R;
+  }
+  // 10. alternante simple k·(-1)^n
+  // (queda como desconocida pero informamos las diferencias)
+  R.type='otra';R.name='Sucesión no estándar';R.emoji='❔';
+  R.a1=arr[0];R.formulaHtml='—';
+  R.nth=null;R.sum=function(k){var s=0,m=Math.min(k,arr.length);for(var j=0;j<m;j++)s+=arr[j];return s;};
+  R.extra=[['Primeras diferencias',d1.map(fmt).join(', ')]];
+  steps.push({t:'Análisis',h:'No se detectó un patrón aritmético, geométrico ni polinómico simple con los términos dados. Prueba añadiendo más términos.'});
+  R.steps=steps;R.partial=true;return R;
+}
+
+/* ============================================================
+   CANVAS: GRAFICAR SUCESIÓN
+   ============================================================ */
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+var LAST_GRAPH=null;
+function drawSeq(id,vals,opts){
+  var cv=document.getElementById(id);if(!cv)return;
+  opts=opts||{};
+  var ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  vals=vals.filter(function(x){return isFinite(x);});
+  if(!vals.length)return;
+  var pad={l:46,r:16,t:18,b:34};
+  var accent=css('--accent')||'#2563eb',accent2=css('--accent-2')||'#7c3aed',line=css('--line-2')||'#ccc',txt=css('--text-m')||'#888',txt2=css('--text-2')||'#555';
+  var min=Math.min.apply(null,vals),max=Math.max.apply(null,vals);
+  if(min===max){min-=1;max+=1;}
+  var mn=Math.min(min,0),mx=max;var rng=mx-mn||1;mn-=rng*0.08;mx+=rng*0.12;rng=mx-mn;
+  var pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;
+  function X(i){return pad.l+(vals.length===1?pw/2:i/(vals.length-1)*pw);}
+  function Y(v){return pad.t+ph-(v-mn)/rng*ph;}
+  // grid horizontal
+  ctx.strokeStyle=line;ctx.lineWidth=1;ctx.font='11px Segoe UI';ctx.fillStyle=txt;ctx.textAlign='right';ctx.textBaseline='middle';
+  var steps=5;for(var g=0;g<=steps;g++){var vv=mn+rng*g/steps,yy=Y(vv);ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(W-pad.r,yy);ctx.stroke();ctx.globalAlpha=1;ctx.fillText(fmt(Math.round(vv*100)/100),pad.l-6,yy);}
+  // eje 0
+  if(mn<0&&mx>0){ctx.strokeStyle=txt2;ctx.globalAlpha=.6;ctx.beginPath();ctx.moveTo(pad.l,Y(0));ctx.lineTo(W-pad.r,Y(0));ctx.stroke();ctx.globalAlpha=1;}
+  // línea
+  ctx.strokeStyle=accent;ctx.lineWidth=2.4;ctx.beginPath();
+  for(var i=0;i<vals.length;i++){var x=X(i),y=Y(vals[i]);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+  ctx.stroke();
+  // puntos + etiquetas n
+  ctx.textAlign='center';ctx.textBaseline='top';
+  for(var i=0;i<vals.length;i++){var x=X(i),y=Y(vals[i]);
+    ctx.fillStyle=accent2;ctx.beginPath();ctx.arc(x,y,4.2,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,1.7,0,7);ctx.fill();
+    ctx.fillStyle=txt;ctx.font='10px Segoe UI';ctx.fillText((i+1),x,H-pad.b+6);
+  }
+  ctx.fillStyle=txt2;ctx.font='bold 11px Segoe UI';ctx.textAlign='left';ctx.fillText('aₙ',6,4);
+  ctx.textAlign='right';ctx.fillText('n',W-4,H-14);
+  LAST_GRAPH={id:id,vals:vals,opts:opts};
+}
+function redrawAll(){
+  if(document.getElementById('inicio').classList.contains('show'))drawSeq('cvHome',[2,4,6,8,10,12,14,16,18,20]);
+  if(LAST_GRAPH&&document.getElementById('calc').classList.contains('show'))drawSeq('cvCalc',LAST_GRAPH.vals,LAST_GRAPH.opts);
+  drawTheoryGraphs();
+}
+
+/* ============================================================
+   CALCULADORA (UI)
+   ============================================================ */
+var CMODE='A';
+function calcMode(m){CMODE=m;document.getElementById('mA').classList.toggle('active',m==='A');document.getElementById('mB').classList.toggle('active',m==='B');document.getElementById('panelA').style.display=m==='A'?'block':'none';document.getElementById('panelB').style.display=m==='B'?'block':'none';}
+function bTypeChange(){var t=document.getElementById('bType').value;document.getElementById('lb1').textContent=t==='geom'?'Primer término a₁':(t==='cuad'?'Coeficiente a (de an²)':'Primer término a₁');document.getElementById('lb2').textContent=t==='geom'?'Razón r':(t==='cuad'?'Coeficiente b (de bn)':'Diferencia d');document.getElementById('rowC').style.display=t==='cuad'?'grid':'none';}
+function runBuild(){
+  var t=document.getElementById('bType').value,p1=Number(document.getElementById('bP1').value),p2=Number(document.getElementById('bP2').value),p3=Number(document.getElementById('bP3').value||0),N=Math.max(3,Math.min(500,parseInt(document.getElementById('bN').value)||10));
+  var arr=[];
+  if(t==='arit'){for(var i=1;i<=Math.min(N,8);i++)arr.push(p1+(i-1)*p2);}
+  else if(t==='geom'){for(var i=1;i<=Math.min(N,8);i++)arr.push(p1*Math.pow(p2,i-1));}
+  else{for(var i=1;i<=Math.min(N,8);i++)arr.push(p1*i*i+p2*i+p3);}
+  document.getElementById('inTerms').value=arr.map(fmt).join(', ');
+  document.getElementById('inN').value=N;
+  calcMode('A');
+  runCalc();
+}
+function runCalc(){
+  var arr=parseTerms(document.getElementById('inTerms').value);
+  var N=Math.max(1,Math.min(500,parseInt(document.getElementById('inN').value)||10));
+  var box=document.getElementById('calcResult');
+  if(arr.length<3){box.innerHTML='<div class="card"><div class="emptyhint">✋ Escribe al menos 3 términos separados por comas.</div></div>';drawSeq('cvCalc',[]);return;}
+  var R=analyze(arr);
+  if(!R.ok){box.innerHTML='<div class="card"><div class="emptyhint">'+R.msg+'</div></div>';return;}
+  // generar términos para graficar
+  var gen=[];
+  if(R.nth){for(var k=1;k<=Math.min(N,60);k++)gen.push(R.nth(k));}
+  else if(R.recBase){var p=R.recBase[0],q=R.recBase[1];gen=[p,q];for(var k=3;k<=Math.min(N,40);k++){var tt=p+q;p=q;q=tt;gen.push(tt);}}
+  else gen=arr.slice();
+  drawSeq('cvCalc',gen.slice(0,Math.min(gen.length,24)));
+  LAST_CALC={R:R,arr:arr,N:N,gen:gen};
+  // resultados
+  var h='<div class="card">';
+  h+='<div class="typebadge">'+R.emoji+' '+R.name+'</div>';
+  h+='<div class="resbox"><div class="resrow"><span class="k">Fórmula del término general</span><span class="v" style="font-family:var(--eqfont)">'+R.formulaHtml+'</span></div>';
+  if(R.extra)R.extra.forEach(function(e){h+='<div class="resrow"><span class="k">'+e[0]+'</span><span class="v">'+e[1]+'</span></div>';});
+  if(R.nth)h+='<div class="resrow"><span class="k">Término n.º '+N+' (a<sub>'+N+'</sub>)</span><span class="v">'+fmt(R.nth(N))+'</span></div>';
+  if(R.sum)h+='<div class="resrow"><span class="k">Suma de los primeros '+N+' (S<sub>'+N+'</sub>)</span><span class="v">'+fmt(R.sum(N))+'</span></div>';
+  h+='</div>';
+  // términos generados
+  var showN=Math.min(N,15);
+  var termsTxt=gen.slice(0,showN).map(fmt).join(',  ');
+  if(gen.length>showN)termsTxt+=',  …';
+  h+='<h3>🔢 Primeros '+showN+' términos</h3><div class="termsline">'+termsTxt+'</div>';
+  // pasos
+  h+='<h3>📝 Procedimiento paso a paso</h3><div class="calc-pasos">';
+  R.steps.forEach(function(s){h+='<div class="paso"><span class="pt">'+s.t+'</span>'+s.h+'</div>';});
+  h+='</div>';
+  h+='<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn btn-pdf" onclick="pdfCalc()">📄 Exportar a PDF</button></div>';
+  h+='</div>';
+  box.innerHTML=h;
+}
+var LAST_CALC=null;
+
+/* ============================================================
+   TEORÍA
+   ============================================================ */
+function fr(nn,dd){return '<span class="frac"><span class="n">'+nn+'</span><span class="d">'+dd+'</span></span>';}
+function tbl(head,rows){var h='<div class="tbl-wrap"><table class="tbl"><tr>';head.forEach(function(x){h+='<th>'+x+'</th>';});h+='</tr>';rows.forEach(function(r){h+='<tr>';r.forEach(function(c){h+='<td>'+c+'</td>';});h+='</tr>';});h+='</table></div>';return h;}
+function gbox(id,cap){return '<div class="graphbox"><canvas id="'+id+'" width="600" height="200"></canvas><div class="cap">'+cap+'</div></div>';}
+function ej(tit,body){return '<div class="ejemplo"><div class="eh">✒️ '+tit+'</div><div class="eb">'+body+'</div></div>';}
+function paso(t,h){return '<div class="paso"><span class="pt">'+t+'</span>'+h+'</div>';}
+
+var TEORIA=[
+ {em:'🧩',t:'Definición, notación y término general',id:'t-def',graphs:[['g-def',[1,2,3,4,5,6,7,8]]],html:
+  '<p>Una <b>sucesión</b> es una <b>lista ordenada de números</b> que siguen una regla. Cada número es un <b>término</b> y su posición importa: la sucesión 1, 2, 3 es distinta de 3, 2, 1.</p>'+
+  '<p>Formalmente, una sucesión es una <b>función cuyo dominio son los números naturales</b> (1, 2, 3, …): a cada posición <b>n</b> le asigna un valor <b>a<sub>n</sub></b>.</p>'+
+  '<h4>Notación</h4>'+
+  '<ul class="clean"><li><b>a<sub>n</sub></b>: término que ocupa la posición n (término general o n-ésimo).</li><li><b>a<sub>1</sub></b>: primer término; <b>a<sub>2</sub></b>: segundo; y así sucesivamente.</li><li><b>(a<sub>n</sub>)</b> o {a<sub>n</sub>}: la sucesión completa.</li><li><b>n</b>: el <b>índice</b>, siempre un número natural.</li></ul>'+
+  '<h4>Término general</h4>'+
+  '<p>El <b>término general</b> es la fórmula que permite calcular cualquier término conociendo su posición n. Es el «ADN» de la sucesión.</p>'+
+  '<div class="formula"><span class="lbl">TÉRMINO GENERAL</span> a<sub>n</sub> = 2n − 1 &nbsp;→&nbsp; 1, 3, 5, 7, 9, …</div>'+
+  tbl(['n','1','2','3','4','5'],[['a<sub>n</sub> = 2n − 1','1','3','5','7','9']])+
+  gbox('g-def','Sucesión a<sub>n</sub> = n : la posición y el valor coinciden')+
+  ej('Hallar términos a partir de a<sub>n</sub> = n² + 1',
+    paso('Sustituir n = 1','a₁ = 1² + 1 = 2')+
+    paso('Sustituir n = 2','a₂ = 2² + 1 = 5')+
+    paso('Sustituir n = 3','a₃ = 3² + 1 = 10')+
+    '<div class="res">Sucesión: <span class="ok">2, 5, 10, 17, 26, …</span></div>')
+ },
+ {em:'🗂️',t:'Dominio, índices y cómo se define una sucesión',id:'t-dom',graphs:[],html:
+  '<p>El <b>dominio</b> de una sucesión es el conjunto de posiciones válidas: los <b>números naturales</b>. El <b>índice</b> n indica «en qué lugar» estamos. Algunos textos empiezan en n = 0 y otros en n = 1; aquí usaremos <b>n = 1</b> salvo aviso.</p>'+
+  '<h4>Tres formas de definir una sucesión</h4>'+
+  tbl(['Forma','Idea','Ejemplo'],[
+    ['Por enumeración','Se escriben sus términos','2, 4, 6, 8, …'],
+    ['Por término general','Fórmula en función de n','a<sub>n</sub> = 2n'],
+    ['Por recurrencia','Cada término depende de los anteriores','a₁=2, a<sub>n</sub> = a<sub>n−1</sub> + 2'] ])+
+  '<p>La forma <b>recursiva</b> necesita uno o más <b>términos iniciales</b> (los «cimientos») y una regla que relaciona cada término con los previos.</p>'
+ },
+ {em:'🔀',t:'Sucesiones finitas e infinitas',id:'t-fin',graphs:[],html:
+  '<p>Según la cantidad de términos:</p>'+
+  '<ul class="clean"><li><b>Finita:</b> tiene un número limitado de términos (un primero y un último). Ej: 5, 10, 15, 20 (4 términos).</li>'+
+  '<li><b>Infinita:</b> continúa indefinidamente; no tiene último término. Se indica con puntos suspensivos. Ej: 5, 10, 15, 20, …</li></ul>'+
+  tbl(['','Finita','Infinita'],[['¿Último término?','Sí','No'],['Notación','a₁ … a<sub>k</sub>','a₁, a₂, … (sin fin)'],['Ejemplo','1, 4, 9, 16','1, 4, 9, 16, …']])
+ },
+ {em:'📈',t:'Monótonas: crecientes, decrecientes y constantes',id:'t-mono',graphs:[['g-inc',[1,3,5,7,9,11]],['g-dec',[12,10,8,6,4,2]]],html:
+  '<p>El <b>comportamiento</b> describe cómo cambian los términos:</p>'+
+  '<ul class="clean"><li><b>Creciente:</b> cada término es <b>mayor</b> que el anterior (a<sub>n+1</sub> &gt; a<sub>n</sub>). Ej: 2, 4, 6, 8.</li>'+
+  '<li><b>Decreciente:</b> cada término es <b>menor</b> que el anterior (a<sub>n+1</sub> &lt; a<sub>n</sub>). Ej: 20, 15, 10, 5.</li>'+
+  '<li><b>Constante:</b> todos los términos son <b>iguales</b>. Ej: 7, 7, 7, 7 → a<sub>n</sub> = 7.</li>'+
+  '<li><b>No monótona:</b> a veces sube y a veces baja.</li></ul>'+
+  '<div class="grid2">'+gbox('g-inc','Creciente: 1, 3, 5, 7, 9, 11')+gbox('g-dec','Decreciente: 12, 10, 8, 6, 4, 2')+'</div>'
+ },
+ {em:'🔁',t:'Alternantes y periódicas',id:'t-alt',graphs:[['g-alt',[3,-3,3,-3,3,-3]]],html:
+  '<p><b>Alternante:</b> sus términos cambian de <b>signo</b> de forma sistemática (positivo, negativo, positivo, …). Suele aparecer un factor (−1)<sup>n</sup>.</p>'+
+  '<div class="formula"><span class="lbl">ALTERNANTE</span> a<sub>n</sub> = (−1)<sup>n+1</sup>·n &nbsp;→&nbsp; 1, −2, 3, −4, 5, …</div>'+
+  gbox('g-alt','Alternante: 3, −3, 3, −3, …')+
+  '<p><b>Periódica:</b> sus términos se <b>repiten</b> en bloques cada cierto número de posiciones, llamado <b>periodo</b>. Ej: 1, 2, 3, 1, 2, 3, … tiene periodo 3.</p>'+
+  tbl(['n','1','2','3','4','5','6'],[['a<sub>n</sub> periódica','1','2','3','1','2','3']])
+ },
+ {em:'📦',t:'Acotadas y no acotadas',id:'t-aco',graphs:[],html:
+  '<p>Una sucesión está <b>acotada</b> si sus términos no se «escapan» al infinito: quedan encerrados entre dos valores.</p>'+
+  '<ul class="clean"><li><b>Acotada superiormente:</b> existe un número M tal que a<sub>n</sub> ≤ M para todo n.</li>'+
+  '<li><b>Acotada inferiormente:</b> existe un número m tal que a<sub>n</sub> ≥ m para todo n.</li>'+
+  '<li><b>Acotada:</b> lo está por arriba y por abajo (m ≤ a<sub>n</sub> ≤ M).</li>'+
+  '<li><b>No acotada:</b> crece o decrece sin límite.</li></ul>'+
+  '<div class="formula"><span class="lbl">ACOTADA</span> a<sub>n</sub> = 1/n &nbsp;→&nbsp; 1, ½, ⅓, ¼, … &nbsp;(entre 0 y 1)</div>'+
+  '<div class="formula"><span class="lbl">NO ACOTADA</span> a<sub>n</sub> = n² &nbsp;→&nbsp; 1, 4, 9, 16, … &nbsp;(crece sin tope)</div>'
+ },
+ {em:'➗',t:'Operaciones con sucesiones',id:'t-op',graphs:[],html:
+  '<p>Dadas dos sucesiones (a<sub>n</sub>) y (b<sub>n</sub>), se opera <b>término a término</b>:</p>'+
+  tbl(['Operación','Definición','Ejemplo con a=(1,2,3), b=(4,5,6)'],[
+    ['Suma','(a<sub>n</sub> + b<sub>n</sub>)','5, 7, 9'],
+    ['Resta','(a<sub>n</sub> − b<sub>n</sub>)','−3, −3, −3'],
+    ['Producto','(a<sub>n</sub> · b<sub>n</sub>)','4, 10, 18'],
+    ['Cociente','(a<sub>n</sub> / b<sub>n</sub>), b<sub>n</sub>≠0','¼, ⅖, ½'],
+    ['Opuesta','(−a<sub>n</sub>)','−1, −2, −3'],
+    ['Inversa','(1/a<sub>n</sub>), a<sub>n</sub>≠0','1, ½, ⅓'] ])+
+  ej('Sumar dos sucesiones',
+    paso('Datos','a<sub>n</sub> = 2n → 2, 4, 6, 8 &nbsp;·&nbsp; b<sub>n</sub> = n → 1, 2, 3, 4')+
+    paso('Sumar término a término','(2+1), (4+2), (6+3), (8+4)')+
+    '<div class="res">a<sub>n</sub> + b<sub>n</sub> = <span class="ok">3, 6, 9, 12, …</span> → término general 3n</div>')
+ },
+ {em:'⚖️',t:'Propiedades de las operaciones',id:'t-prop',graphs:[],html:
+  '<p>Como las operaciones se hacen término a término, las sucesiones <b>heredan las propiedades</b> de la suma y el producto de números reales:</p>'+
+  '<ul class="clean">'+
+  '<li><b>Conmutativa:</b> a<sub>n</sub> + b<sub>n</sub> = b<sub>n</sub> + a<sub>n</sub> ; &nbsp; a<sub>n</sub>·b<sub>n</sub> = b<sub>n</sub>·a<sub>n</sub>. El orden no altera el resultado.</li>'+
+  '<li><b>Asociativa:</b> (a<sub>n</sub> + b<sub>n</sub>) + c<sub>n</sub> = a<sub>n</sub> + (b<sub>n</sub> + c<sub>n</sub>). Agrupar de una u otra forma da lo mismo.</li>'+
+  '<li><b>Elemento neutro:</b> la sucesión <b>cero</b> (0, 0, 0, …) es neutro de la suma; la sucesión <b>uno</b> (1, 1, 1, …) es neutro del producto.</li>'+
+  '<li><b>Distributiva:</b> c<sub>n</sub>·(a<sub>n</sub> + b<sub>n</sub>) = c<sub>n</sub>·a<sub>n</sub> + c<sub>n</sub>·b<sub>n</sub>. El producto se reparte sobre la suma.</li>'+
+  '</ul>'+
+  ej('Comprobar la conmutativa',
+    paso('a=(1,2,3), b=(10,20,30)','a+b = 11, 22, 33')+
+    paso('Invertir el orden','b+a = 11, 22, 33')+
+    '<div class="res">Mismo resultado ⇒ <span class="ok">la suma es conmutativa ✓</span></div>')
+ },
+ {em:'➕',t:'Sucesiones aritméticas (progresión aritmética)',id:'t-arit',graphs:[['g-arit',[3,7,11,15,19,23]]],html:
+  '<p>En una <b>sucesión aritmética</b> la diferencia entre un término y el anterior es <b>constante</b>. Esa diferencia se llama <b>diferencia común d</b>.</p>'+
+  '<div class="formula"><span class="lbl">TÉRMINO GENERAL</span> a<sub>n</sub> = a<sub>1</sub> + (n − 1)·d</div>'+
+  '<div class="formula"><span class="lbl">SUMA n TÉRMINOS</span> S<sub>n</sub> = '+fr('n·(a<sub>1</sub> + a<sub>n</sub>)','2')+'</div>'+
+  '<p>Si d &gt; 0 es creciente; si d &lt; 0 es decreciente; si d = 0 es constante.</p>'+
+  gbox('g-arit','Aritmética a₁=3, d=4 : 3, 7, 11, 15, 19, 23 (recta)')+
+  tbl(['n','1','2','3','4','5'],[['a<sub>n</sub> (d=4)','3','7','11','15','19']])+
+  ej('Hallar el término 20 y la suma de a₁=3, d=4',
+    paso('Término general','a<sub>n</sub> = 3 + (n − 1)·4 = 4n − 1')+
+    paso('Calcular a₂₀','a₂₀ = 4·20 − 1 = 79')+
+    paso('Suma de 20 términos','S₂₀ = 20·(3 + 79)/2 = 20·82/2 = 820')+
+    '<div class="res">a₂₀ = <span class="ok">79</span> · S₂₀ = <span class="ok">820</span></div>')
+ },
+ {em:'✖️',t:'Sucesiones geométricas (progresión geométrica)',id:'t-geom',graphs:[['g-geom',[2,4,8,16,32,64]]],html:
+  '<p>En una <b>sucesión geométrica</b> cada término se obtiene <b>multiplicando</b> el anterior por un número fijo llamado <b>razón r</b>.</p>'+
+  '<div class="formula"><span class="lbl">TÉRMINO GENERAL</span> a<sub>n</sub> = a<sub>1</sub> · r<sup>n−1</sup></div>'+
+  '<div class="formula"><span class="lbl">SUMA n TÉRMINOS (r≠1)</span> S<sub>n</sub> = '+fr('a<sub>1</sub>·(r<sup>n</sup> − 1)','r − 1')+'</div>'+
+  gbox('g-geom','Geométrica a₁=2, r=2 : 2, 4, 8, 16, 32, 64 (crecimiento exponencial)')+
+  tbl(['n','1','2','3','4','5'],[['a<sub>n</sub> (r=2)','2','4','8','16','32']])+
+  ej('Hallar a₈ y la suma de 8 términos con a₁=2, r=3',
+    paso('Término general','a<sub>n</sub> = 2·3<sup>n−1</sup>')+
+    paso('Calcular a₈','a₈ = 2·3⁷ = 2·2187 = 4374')+
+    paso('Suma','S₈ = 2·(3⁸ − 1)/(3 − 1) = 2·(6561 − 1)/2 = 6560')+
+    '<div class="res">a₈ = <span class="ok">4374</span> · S₈ = <span class="ok">6560</span></div>')
+ },
+ {em:'🐚',t:'Sucesión de Fibonacci',id:'t-fib',graphs:[['g-fib',[1,1,2,3,5,8,13,21]]],html:
+  '<p>La <b>sucesión de Fibonacci</b> comienza con 1 y 1, y cada término siguiente es la <b>suma de los dos anteriores</b>.</p>'+
+  '<div class="formula"><span class="lbl">RECURRENCIA</span> a<sub>1</sub> = 1, a<sub>2</sub> = 1, a<sub>n</sub> = a<sub>n−1</sub> + a<sub>n−2</sub></div>'+
+  '<div class="formula"><span class="lbl">SUCESIÓN</span> 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, …</div>'+
+  gbox('g-fib','Fibonacci: 1, 1, 2, 3, 5, 8, 13, 21')+
+  '<p>Aparece en la naturaleza (espirales de girasoles, caracoles, piñas). El cociente entre términos consecutivos se acerca al <b>número áureo φ ≈ 1,618</b>.</p>'+
+  ej('Construir los primeros términos',
+    paso('Términos iniciales','a₁ = 1, a₂ = 1')+
+    paso('Sumar los dos anteriores','a₃ = 1+1 = 2 ; a₄ = 1+2 = 3 ; a₅ = 2+3 = 5')+
+    '<div class="res"><span class="ok">1, 1, 2, 3, 5, 8, 13, …</span></div>')
+ },
+ {em:'📐',t:'Cuadráticas y cúbicas',id:'t-cuad',graphs:[['g-cuad',[2,5,10,17,26,37]]],html:
+  '<p>Una sucesión es <b>cuadrática</b> cuando su término general es un <b>polinomio de grado 2</b>: a<sub>n</sub> = an² + bn + c. Se reconoce porque las <b>segundas diferencias</b> son constantes.</p>'+
+  '<div class="formula"><span class="lbl">CUADRÁTICA</span> a<sub>n</sub> = n² + 1 → 2, 5, 10, 17, 26, …</div>'+
+  gbox('g-cuad','Cuadrática a<sub>n</sub>=n²+1 (parábola)')+
+  '<p>Truco: el coeficiente líder <b>a = (segunda diferencia)/2</b>.</p>'+
+  tbl(['Términos','2','5','10','17','26'],[['1ª diferencia','3','5','7','9',''],['2ª diferencia','2','2','2','','']])+
+  '<p>Una sucesión es <b>cúbica</b> cuando su término general es de <b>grado 3</b> (a<sub>n</sub> = an³ + …); en ese caso son las <b>terceras diferencias</b> las que se vuelven constantes.</p>'+
+  '<div class="formula"><span class="lbl">CÚBICA</span> a<sub>n</sub> = n³ → 1, 8, 27, 64, 125, …</div>'
+ },
+ {em:'🔂',t:'Recursivas y exponenciales',id:'t-rec',graphs:[['g-exp',[1,2,4,8,16,32]]],html:
+  '<p>Una sucesión <b>recursiva</b> se define dando uno o varios términos iniciales y una <b>regla que relaciona cada término con los anteriores</b>. Fibonacci es el ejemplo clásico.</p>'+
+  '<div class="formula"><span class="lbl">RECURSIVA</span> a<sub>1</sub> = 2, a<sub>n</sub> = 3·a<sub>n−1</sub> + 1 → 2, 7, 22, 67, …</div>'+
+  '<p>Una sucesión <b>exponencial</b> tiene la variable n en el <b>exponente</b>: a<sub>n</sub> = k·b<sup>n</sup>. En la práctica coincide con una progresión geométrica.</p>'+
+  '<div class="formula"><span class="lbl">EXPONENCIAL</span> a<sub>n</sub> = 2<sup>n</sup> → 2, 4, 8, 16, 32, …</div>'+
+  gbox('g-exp','Exponencial a<sub>n</sub> = 2ⁿ (crecimiento rapidísimo)')
+ },
+ {em:'🎵',t:'Armónicas',id:'t-arm',graphs:[['g-arm',[1,0.5,0.333,0.25,0.2,0.1667]]],html:
+  '<p>La <b>sucesión armónica</b> es la de los <b>inversos de los naturales</b>. Sus términos decrecen y se acercan a 0 sin llegar nunca.</p>'+
+  '<div class="formula"><span class="lbl">ARMÓNICA</span> a<sub>n</sub> = '+fr('1','n')+' → 1, ½, ⅓, ¼, ⅕, …</div>'+
+  gbox('g-arm','Armónica a<sub>n</sub> = 1/n (decrece hacia 0)')+
+  '<p>Sus <b>inversos</b> (1, 2, 3, 4, …) forman una progresión aritmética: por eso se llama «armónica».</p>'
+ },
+ {em:'🔺',t:'Números figurados: triangulares y cuadrados',id:'t-fig',graphs:[['g-tri',[1,3,6,10,15,21]]],html:
+  '<p>Los <b>números figurados</b> cuentan puntos que forman figuras geométricas.</p>'+
+  '<h4>Triangulares</h4>'+
+  '<p>Puntos que forman triángulos: 1, 3, 6, 10, 15, … Cada uno suma 1+2+3+…+n.</p>'+
+  '<div class="formula"><span class="lbl">TRIANGULARES</span> T<sub>n</sub> = '+fr('n·(n + 1)','2')+'</div>'+
+  gbox('g-tri','Triangulares: 1, 3, 6, 10, 15, 21')+
+  '<h4>Cuadrados perfectos</h4>'+
+  '<p>Puntos que forman cuadrados: 1, 4, 9, 16, 25, …</p>'+
+  '<div class="formula"><span class="lbl">CUADRADOS</span> a<sub>n</sub> = n² → 1, 4, 9, 16, 25, …</div>'+
+  tbl(['n','1','2','3','4','5'],[['Triangular','1','3','6','10','15'],['Cuadrado','1','4','9','16','25']])
+ },
+ {em:'🔱',t:'Números primos y factoriales',id:'t-prim',graphs:[],html:
+  '<h4>Números primos</h4>'+
+  '<p>Los <b>primos</b> son los naturales mayores que 1 con <b>solo dos divisores</b>: 1 y ellos mismos. No siguen una fórmula algebraica sencilla.</p>'+
+  '<div class="formula"><span class="lbl">PRIMOS</span> 2, 3, 5, 7, 11, 13, 17, 19, 23, …</div>'+
+  '<h4>Factoriales</h4>'+
+  '<p>El <b>factorial</b> de n (n!) es el producto de todos los naturales desde 1 hasta n. Crece muy rápido.</p>'+
+  '<div class="formula"><span class="lbl">FACTORIAL</span> a<sub>n</sub> = n! = 1·2·3·…·n</div>'+
+  tbl(['n','1','2','3','4','5','6'],[['n!','1','2','6','24','120','720']])+
+  ej('Calcular 5!',
+    paso('Multiplicar en cadena','5! = 5·4·3·2·1')+
+    '<div class="res">5! = <span class="ok">120</span></div>')
+ },
+ {em:'🌍',t:'Aplicaciones de las sucesiones',id:'t-apl',graphs:[],html:
+  '<p>Las sucesiones no son solo teoría: modelan situaciones reales.</p>'+
+  '<ul class="clean">'+
+  '<li><b>Finanzas:</b> el interés simple crece de forma <b>aritmética</b>; el interés compuesto, de forma <b>geométrica/exponencial</b>.</li>'+
+  '<li><b>Población:</b> el crecimiento de bacterias o poblaciones suele ser exponencial.</li>'+
+  '<li><b>Naturaleza:</b> Fibonacci en flores, caracoles y piñas.</li>'+
+  '<li><b>Física:</b> caída de objetos, rebotes de una pelota (cada rebote es una fracción del anterior → geométrica).</li>'+
+  '<li><b>Informática:</b> análisis de algoritmos, estructuras recursivas.</li>'+
+  '<li><b>Arte y arquitectura:</b> proporción áurea derivada de Fibonacci.</li></ul>'+
+  ej('Interés compuesto (geométrica)',
+    paso('Situación','Inviertes $1.000 al 10% anual. Cada año se multiplica por 1,1.')+
+    paso('Sucesión','1000, 1100, 1210, 1331, … → a<sub>n</sub> = 1000·(1,1)<sup>n−1</sup>')+
+    '<div class="res">A los 5 años (n=5): <span class="ok">$1.464,10</span></div>')
+ }
+];
+function renderTeoria(){
+  var box=document.getElementById('teoriaBox'),h='';
+  TEORIA.forEach(function(s,i){
+    h+='<div class="acc" id="'+s.id+'"><div class="acc-h" onclick="toggleAcc(\''+s.id+'\')"><span class="em">'+s.em+'</span><span>'+s.t+'</span><span class="chev">▶</span></div><div class="acc-b">'+s.html+'</div></div>';
+  });
+  box.innerHTML=h;
+}
+function toggleAcc(id){var el=document.getElementById(id);el.classList.toggle('open');if(el.classList.contains('open'))drawTheoryGraphs();}
+function allAcc(open){document.querySelectorAll('#teoriaBox .acc').forEach(function(a){a.classList.toggle('open',open);});if(open)drawTheoryGraphs();}
+function drawTheoryGraphs(){
+  if(typeof TEORIA==='undefined'||!TEORIA)return;
+  TEORIA.forEach(function(s){if(!s.graphs)return;s.graphs.forEach(function(g){if(document.getElementById(g[0]))drawSeq(g[0],g[1]);});});
+}
+
+/* ============================================================
+   EJERCICIOS RESUELTOS (12)
+   ============================================================ */
+var EJ=[
+ // FÁCILES
+ {lvl:'f',tit:'Aritmética: siguiente término',enun:'Halla los tres términos siguientes de la sucesión 4, 9, 14, 19, …',
+  sol:paso('Identificar el patrón','Cada término aumenta 5: 9−4=5, 14−9=5. Es aritmética con d = 5.')+paso('Sumar 5 sucesivamente','19+5=24, 24+5=29, 29+5=34.')+'<div class="res">Siguientes: <span class="ok">24, 29, 34</span></div>'},
+ {lvl:'f',tit:'Geométrica: siguiente término',enun:'Continúa la sucesión 3, 6, 12, 24, … con dos términos más.',
+  sol:paso('Identificar el patrón','Cada término es el doble del anterior: razón r = 2.')+paso('Multiplicar por 2','24·2 = 48, 48·2 = 96.')+'<div class="res">Siguientes: <span class="ok">48, 96</span></div>'},
+ {lvl:'f',tit:'Término general dado',enun:'Si aₙ = 3n + 2, halla a₁, a₅ y a₁₀.',
+  sol:paso('Sustituir n=1','a₁ = 3·1 + 2 = 5')+paso('Sustituir n=5','a₅ = 3·5 + 2 = 17')+paso('Sustituir n=10','a₁₀ = 3·10 + 2 = 32')+'<div class="res">a₁ = <span class="ok">5</span>, a₅ = <span class="ok">17</span>, a₁₀ = <span class="ok">32</span></div>'},
+ {lvl:'f',tit:'Cuadrados perfectos',enun:'¿Cuál es el término general de 1, 4, 9, 16, 25, …?',
+  sol:paso('Observar','1=1², 4=2², 9=3², 16=4², 25=5².')+paso('Generalizar','El término n es n².')+'<div class="res">a<sub>n</sub> = <span class="ok">n²</span></div>'},
+ // MEDIOS
+ {lvl:'m',tit:'Fórmula de una aritmética',enun:'Encuentra el término general de la sucesión 7, 12, 17, 22, … y calcula a₃₀.',
+  sol:paso('Datos','a₁ = 7, d = 12−7 = 5.')+paso('Fórmula','a<sub>n</sub> = a₁ + (n−1)d = 7 + (n−1)·5 = 5n + 2.')+paso('Calcular a₃₀','a₃₀ = 5·30 + 2 = 152.')+'<div class="res">a<sub>n</sub> = <span class="ok">5n + 2</span>, &nbsp; a₃₀ = <span class="ok">152</span></div>'},
+ {lvl:'m',tit:'Suma de una aritmética',enun:'Calcula la suma de los primeros 50 números naturales: 1 + 2 + 3 + … + 50.',
+  sol:paso('Es aritmética','a₁ = 1, a₅₀ = 50, n = 50.')+paso('Fórmula de la suma','S<sub>n</sub> = n(a₁ + a<sub>n</sub>)/2 = 50·(1 + 50)/2.')+paso('Operar','S = 50·51/2 = 2550/2·... = 1275.')+'<div class="res">S₅₀ = <span class="ok">1275</span></div>'},
+ {lvl:'m',tit:'Término de una geométrica',enun:'En una geométrica a₁ = 5 y r = 2. Halla a₁₀.',
+  sol:paso('Fórmula','a<sub>n</sub> = a₁·r<sup>n−1</sup> = 5·2<sup>n−1</sup>.')+paso('Sustituir n=10','a₁₀ = 5·2⁹ = 5·512.')+'<div class="res">a₁₀ = <span class="ok">2560</span></div>'},
+ {lvl:'m',tit:'Sucesión cuadrática',enun:'Halla el término general de 3, 6, 11, 18, 27, …',
+  sol:paso('Primeras diferencias','3, 5, 7, 9 (no constantes).')+paso('Segundas diferencias','2, 2, 2 → constantes ⇒ cuadrática, con a = 2/2 = 1.')+paso('Plantear a<sub>n</sub>=n²+bn+c','Con a₁=3: 1+b+c=3; con a₂=6: 4+2b+c=6.')+paso('Resolver','Restando: 3+b=3 → b=0; luego c=2.')+'<div class="res">a<sub>n</sub> = <span class="ok">n² + 2</span></div>'},
+ // DIFÍCILES
+ {lvl:'d',tit:'Suma de una geométrica',enun:'Calcula la suma de los 10 primeros términos de 2, 6, 18, 54, …',
+  sol:paso('Datos','a₁ = 2, r = 3, n = 10.')+paso('Fórmula','S<sub>n</sub> = a₁(r<sup>n</sup>−1)/(r−1) = 2·(3¹⁰ − 1)/(3−1).')+paso('Calcular 3¹⁰','3¹⁰ = 59049.')+paso('Operar','S = 2·(59049 − 1)/2 = 59048.')+'<div class="res">S₁₀ = <span class="ok">59048</span></div>'},
+ {lvl:'d',tit:'Fibonacci y razón áurea',enun:'A partir de 1, 1, halla los 10 primeros términos de Fibonacci y el cociente a₁₀/a₉.',
+  sol:paso('Aplicar recurrencia','1, 1, 2, 3, 5, 8, 13, 21, 34, 55.')+paso('Cociente','a₁₀/a₉ = 55/34 ≈ 1,6176.')+'<div class="res">Términos: <span class="ok">1,1,2,3,5,8,13,21,34,55</span>; cociente ≈ <span class="ok">1,618</span> (número áureo φ)</div>'},
+ {lvl:'d',tit:'Recursiva no lineal',enun:'Sea a₁ = 3 y aₙ = 2·aₙ₋₁ − 1. Halla los primeros 5 términos y conjetura su fórmula.',
+  sol:paso('Calcular término a término','a₁=3; a₂=2·3−1=5; a₃=2·5−1=9; a₄=2·9−1=17; a₅=2·17−1=33.')+paso('Observar el patrón','3,5,9,17,33 = 2+1, 4+1, 8+1, 16+1, 32+1 = 2ⁿ + 1.')+'<div class="res">a<sub>n</sub> = <span class="ok">2ⁿ + 1</span></div>'},
+ {lvl:'d',tit:'Interés compuesto',enun:'Un capital de $2.000 crece 5% cada año. ¿Cuánto habrá al cabo de 8 años? (redondea a 2 decimales).',
+  sol:paso('Modelo geométrico','Cada año se multiplica por 1,05: a<sub>n</sub> = 2000·(1,05)<sup>n</sup>, con n = años.')+paso('Sustituir n=8','a₈ = 2000·(1,05)⁸.')+paso('Calcular (1,05)⁸','(1,05)⁸ ≈ 1,477455.')+paso('Multiplicar','2000·1,477455 ≈ 2954,91.')+'<div class="res">Al 8.º año: <span class="ok">$2.954,91</span> aprox.</div>'}
+];
+var EJFILTER='all';
+function renderEj(){
+  var box=document.getElementById('ejBox'),h='',cnt=0;
+  var lblLvl={f:'FÁCIL',m:'MEDIO',d:'DIFÍCIL'};
+  EJ.forEach(function(e,i){
+    if(EJFILTER!=='all'&&e.lvl!==EJFILTER)return;cnt++;
+    h+='<div class="excard" id="ex'+i+'"><div class="xh"><div class="xn"><span class="num">'+(i+1)+'</span>'+e.tit+'</div><span class="pill '+e.lvl+'">'+lblLvl[e.lvl]+'</span></div>'+
+       '<div class="enun">'+e.enun+'</div>'+
+       '<div class="xactions"><button class="btn btn-g" onclick="toggleEx('+i+')" id="exb'+i+'">👁️ Ver solución</button><button class="btn btn-pdf" onclick="pdfEj('+i+')">📄 PDF</button></div>'+
+       '<div class="sol"><h4 style="color:var(--accent);margin:2px 0 4px;font-size:.9rem">Solución paso a paso</h4>'+e.sol+'</div></div>';
+  });
+  if(!cnt)h='<div class="card"><div class="emptyhint">No hay ejercicios en este nivel.</div></div>';
+  box.innerHTML=h;
+}
+function toggleEx(i){var c=document.getElementById('ex'+i);c.classList.toggle('open');document.getElementById('exb'+i).textContent=c.classList.contains('open')?'🙈 Ocultar solución':'👁️ Ver solución';}
+function filtEj(l,btn){EJFILTER=l;document.querySelectorAll('.exbar .grp button').forEach(function(b){b.classList.toggle('active',b===btn);});renderEj();}
+
+/* ============================================================
+   BANCO DE PREGUNTAS (30)
+   ============================================================ */
+var QZ=[
+ // ---- CONCEPTUALES (10) ----
+ {cat:'con',q:'¿Qué es una sucesión matemática?',o:['Un conjunto ordenado de números que siguen un patrón','Un número muy grande','Una operación entre dos fracciones','Un tipo de ecuación de segundo grado'],a:0,
+  why:['Correcto: es una lista ordenada de términos con una regla.','El tamaño no define una sucesión.','Eso es una operación, no una sucesión.','Una ecuación no es una sucesión.']},
+ {cat:'con',q:'El dominio de una sucesión está formado por los números…',o:['Reales','Naturales','Irracionales','Complejos'],a:1,
+  why:['Los valores aₙ pueden ser reales, pero las posiciones no.','Correcto: las posiciones n son números naturales 1, 2, 3, …','Los índices no son irracionales.','Los índices no son complejos.']},
+ {cat:'con',q:'¿Cómo se llama la fórmula que permite calcular cualquier término según su posición?',o:['Término común','Término general (aₙ)','Diferencia','Razón'],a:1,
+  why:['No es la denominación correcta.','Correcto: el término general aₙ depende de n.','La diferencia es propia de las aritméticas.','La razón es propia de las geométricas.']},
+ {cat:'con',q:'En una sucesión aritmética, ¿qué permanece constante?',o:['El cociente entre términos','La diferencia entre términos consecutivos','El primer término elevado a n','La suma de todos los términos'],a:1,
+  why:['El cociente constante es de las geométricas.','Correcto: la diferencia común d es constante.','No corresponde a la definición.','La suma cambia al agregar términos.']},
+ {cat:'con',q:'En una sucesión geométrica, ¿qué permanece constante?',o:['La diferencia','La razón (cociente entre términos consecutivos)','El índice','La segunda diferencia'],a:1,
+  why:['La diferencia constante es de las aritméticas.','Correcto: la razón r es constante.','El índice siempre cambia.','La 2ª diferencia constante es de las cuadráticas.']},
+ {cat:'con',q:'Una sucesión cuyos términos se repiten cada cierto número de posiciones es…',o:['Creciente','Periódica','Acotada','Constante'],a:1,
+  why:['Creciente significa que siempre aumenta.','Correcto: se repite por bloques (periodo).','Acotada se refiere a límites, no a repetición.','Constante repite el MISMO valor siempre.']},
+ {cat:'con',q:'¿Qué caracteriza a una sucesión alternante?',o:['Sus términos cambian de signo sistemáticamente','Todos sus términos son iguales','Siempre crece','No tiene término general'],a:0,
+  why:['Correcto: alterna signos (+, −, +, −…).','Eso sería constante.','No necesariamente crece.','Sí puede tener término general, como (−1)ⁿ.']},
+ {cat:'con',q:'Una sucesión está acotada cuando…',o:['Sus términos crecen sin límite','Sus términos quedan entre dos valores fijos','No tiene primer término','Tiene infinitos términos'],a:1,
+  why:['Eso sería no acotada.','Correcto: existe cota inferior y superior.','Toda sucesión tiene primer término.','Ser infinita no impide estar acotada (ej. 1/n).']},
+ {cat:'con',q:'La sucesión de Fibonacci se define porque cada término es…',o:['El doble del anterior','La suma de los dos anteriores','El cuadrado de su posición','Un número primo'],a:1,
+  why:['El doble corresponde a una geométrica de razón 2.','Correcto: aₙ = aₙ₋₁ + aₙ₋₂.','Eso son los cuadrados perfectos.','Eso son los primos.']},
+ {cat:'con',q:'¿Qué es una sucesión recursiva?',o:['La que se define con una fórmula directa en n','La que define cada término a partir de los anteriores','La que solo tiene números pares','La que no tiene patrón'],a:1,
+  why:['Esa es la forma explícita (término general).','Correcto: usa términos previos y valores iniciales.','La paridad no define recursividad.','Justamente sí tiene un patrón: la regla recursiva.']},
+ // ---- CÁLCULO (10) ----
+ {cat:'cal',q:'En la sucesión 5, 8, 11, 14, … ¿cuál es la diferencia común d?',o:['2','3','4','5'],a:1,
+  why:['8−5 = 3, no 2.','Correcto: 8−5 = 3, 11−8 = 3.','La diferencia no es 4.','5 es el primer término, no la diferencia.']},
+ {cat:'cal',q:'Si aₙ = 4n − 1, ¿cuánto vale a₆?',o:['20','23','24','25'],a:1,
+  why:['4·6−1 = 23, no 20.','Correcto: 4·6 − 1 = 24 − 1 = 23.','24 es 4·6 sin restar 1.','No corresponde.']},
+ {cat:'cal',q:'En una geométrica con a₁ = 2 y r = 3, ¿cuánto vale a₄?',o:['54','48','24','162'],a:0,
+  why:['Correcto: 2·3³ = 2·27 = 54.','48 no corresponde a 2·3³.','24 sería si r=2 más términos.','162 = a₅ (2·3⁴).']},
+ {cat:'cal',q:'¿Cuál es el término general de 2, 4, 6, 8, …?',o:['n + 2','2n','n²','2n − 1'],a:1,
+  why:['n+2 da 3,4,5,… no coincide.','Correcto: 2·1=2, 2·2=4, 2·3=6.','n² da 1,4,9,… no coincide.','2n−1 da los impares 1,3,5.']},
+ {cat:'cal',q:'La suma 1 + 2 + 3 + … + 100 es igual a…',o:['5000','5050','10000','100'],a:1,
+  why:['No, faltan términos.','Correcto: 100·(1+100)/2 = 100·101/2 = 5050.','Ese sería el doble aprox.','100 es solo el último término.']},
+ {cat:'cal',q:'¿Cuál es el término general de la sucesión 1, 4, 9, 16, 25, …?',o:['2n','n²','n+3','2n−1'],a:1,
+  why:['2n da los pares.','Correcto: son los cuadrados perfectos n².','n+3 no coincide.','2n−1 da los impares.']},
+ {cat:'cal',q:'En 3, 6, 12, 24, … ¿cuál es la razón r?',o:['3','2','6','12'],a:1,
+  why:['6/3 = 2, no 3.','Correcto: 6/3 = 2 y 12/6 = 2.','6 es un término, no la razón.','12 tampoco es la razón.']},
+ {cat:'cal',q:'Si la sucesión es aₙ = n² + 1, ¿cuáles son sus 4 primeros términos?',o:['1, 2, 3, 4','2, 5, 10, 17','1, 4, 9, 16','2, 4, 6, 8'],a:1,
+  why:['Esos serían solo n.','Correcto: 1²+1=2, 2²+1=5, 3²+1=10, 4²+1=17.','Esos son n² sin sumar 1.','Esos son los pares 2n.']},
+ {cat:'cal',q:'La suma de los 6 primeros términos de 1, 3, 9, 27, … (geométrica r=3) es…',o:['364','243','729','120'],a:0,
+  why:['Correcto: 1·(3⁶−1)/(3−1) = (729−1)/2 = 364.','243 = 3⁵, un término, no la suma.','729 = 3⁶.','No corresponde.']},
+ {cat:'cal',q:'¿Cuál es el 5.º término de Fibonacci empezando en 1, 1?',o:['3','5','8','13'],a:1,
+  why:['3 es el 4.º término.','Correcto: 1,1,2,3,5 → el 5.º es 5.','8 es el 6.º.','13 es el 7.º.']},
+ // ---- INTERPRETACIÓN (10) ----
+ {cat:'int',q:'Una pelota se suelta y en cada rebote alcanza la mitad de la altura anterior. ¿Qué tipo de sucesión describe las alturas?',o:['Aritmética','Geométrica (r = ½)','Constante','Cuadrática'],a:1,
+  why:['No se resta una cantidad fija.','Correcto: se multiplica por ½ cada vez.','No es constante: la altura cambia.','No hay patrón cuadrático.']},
+ {cat:'int',q:'Un ahorro aumenta $50 cada semana. Las cantidades semanales forman una sucesión…',o:['Geométrica','Aritmética','Armónica','Alternante'],a:1,
+  why:['No se multiplica por un factor fijo.','Correcto: suma una cantidad constante (d = 50).','La armónica usa inversos.','No cambia de signo.']},
+ {cat:'int',q:'Los términos de 100, 50, 25, 12,5, … indican que la sucesión es…',o:['Creciente','Decreciente y geométrica','Constante','Aritmética creciente'],a:1,
+  why:['Disminuye, no crece.','Correcto: cada término es la mitad (r = ½), decrece.','Cambian de valor, no es constante.','No suma una diferencia fija.']},
+ {cat:'int',q:'Si una sucesión tiene término general aₙ = 1/n, ¿hacia qué valor se acercan sus términos?',o:['A infinito','A 0','A 1','A −1'],a:1,
+  why:['Al contrario, se hacen pequeños.','Correcto: 1, ½, ⅓, … tienden a 0.','Solo el primer término vale 1.','Nunca son negativos.']},
+ {cat:'int',q:'El crecimiento de una colonia de bacterias que se duplica cada hora se modela mejor con una sucesión…',o:['Aritmética','Exponencial/geométrica','Armónica','Periódica'],a:1,
+  why:['Duplicar no es sumar una constante.','Correcto: multiplicar por 2 → geométrica/exponencial.','No usa inversos.','No se repite en ciclos.']},
+ {cat:'int',q:'Una sucesión da 4, 4, 4, 4, … Interpreta qué ocurre:',o:['Crece sin parar','Sus términos no cambian (constante)','Alterna signos','Se duplica'],a:1,
+  why:['No crece.','Correcto: es una sucesión constante, aₙ = 4.','No cambia de signo.','No se duplica.']},
+ {cat:'int',q:'En la sucesión 2, −2, 2, −2, … el comportamiento se describe como:',o:['Creciente','Alternante y periódica','Decreciente','No acotada'],a:1,
+  why:['No crece.','Correcto: alterna signo y se repite (periodo 2).','No decrece constantemente.','Está acotada entre −2 y 2.']},
+ {cat:'int',q:'Los números 1, 3, 6, 10, 15 representan puntos que forman triángulos. Se llaman:',o:['Cuadrados perfectos','Números triangulares','Primos','Factoriales'],a:1,
+  why:['Los cuadrados son 1,4,9,16.','Correcto: son los números triangulares n(n+1)/2.','Los primos son 2,3,5,7.','Los factoriales son 1,2,6,24.']},
+ {cat:'int',q:'Si el término general de un ahorro es aₙ = 1000·(1,1)ⁿ⁻¹, ¿qué representa el 1,1?',o:['El capital inicial','Un aumento del 10% cada periodo','El número de años','La cantidad final'],a:1,
+  why:['El capital inicial es 1000.','Correcto: multiplicar por 1,1 equivale a +10%.','Los años son el índice n.','La cantidad final depende de n.']},
+ {cat:'int',q:'Una sucesión cuyos términos crecen cada vez más rápido (1, 4, 9, 16, 25, …) y cuyas segundas diferencias son constantes es:',o:['Lineal (aritmética)','Cuadrática','Constante','Armónica'],a:1,
+  why:['La aritmética crece a ritmo constante.','Correcto: 2ª diferencia constante ⇒ cuadrática.','No es constante.','La armónica decrece.']}
+];
+var QFILTER='all',ANSWERED={};
+function renderBanco(){
+  var box=document.getElementById('bancoBox'),h='';
+  var lblCat={con:'CONCEPTUAL',cal:'CÁLCULO',int:'INTERPRETACIÓN'};
+  QZ.forEach(function(q,i){
+    if(QFILTER!=='all'&&q.cat!==QFILTER)return;
+    var cls=ANSWERED[i]!==undefined?' answered':'';
+    h+='<div class="qcard'+cls+'" id="q'+i+'"><div class="qq"><span class="num">'+(i+1)+'</span><span>'+q.q+'</span><span class="qcat">'+lblCat[q.cat]+'</span></div><ul class="opts">';
+    q.o.forEach(function(op,j){
+      var st='';
+      if(ANSWERED[i]!==undefined){if(j===q.a)st=' correct reveal';else if(j===ANSWERED[i])st=' wrong reveal';}
+      var why=(ANSWERED[i]!==undefined)?'<span class="whyx">'+q.why[j]+'</span>':'';
+      h+='<li class="'+st+'" onclick="answer('+i+','+j+')"><span class="lt">'+'ABCD'[j]+'</span><span>'+op+'</span>'+why+'</li>';
+    });
+    h+='</ul><div class="exp"><b>Respuesta correcta: '+'ABCD'[q.a]+'.</b> '+q.why[q.a]+'</div></div>';
+  });
+  box.innerHTML=h;
+  updScore();
+}
+function answer(i,j){if(ANSWERED[i]!==undefined)return;ANSWERED[i]=j;renderBanco();var el=document.getElementById('q'+i);if(el)el.scrollIntoView({block:'nearest'});}
+function updScore(){var tot=0,ok=0;for(var k in ANSWERED){tot++;if(ANSWERED[k]===QZ[k].a)ok++;}document.getElementById('scoreV').textContent=ok+' / '+tot;}
+function filtQ(c,btn){QFILTER=c;document.querySelectorAll('.quiz-score [data-cat]').forEach(function(b){b.classList.toggle('active',b===btn);});renderBanco();}
+function resetQuiz(){ANSWERED={};renderBanco();}
+
+/* ============================================================
+   GENERADOR ALEATORIO
+   ============================================================ */
+function ri(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function pick(arr){return arr[ri(0,arr.length-1)];}
+var GEN_LAST=null;
+function generar(){
+  var lvl=document.getElementById('genLvl').value,tipo=document.getElementById('genTipo').value;
+  if(tipo==='auto')tipo=pick(lvl==='d'?['arit','geom','cuad']:['arit','geom']);
+  var out={},h='';
+  if(tipo==='arit'){
+    var a1=lvl==='f'?ri(1,9):ri(-9,12),d=lvl==='f'?ri(2,6):(lvl==='m'?ri(-8,9)||3:ri(-12,12)||4);
+    var terms=[];for(var i=1;i<=5;i++)terms.push(a1+(i-1)*d);
+    var N=lvl==='d'?ri(20,40):ri(8,15);
+    var an=a1+(N-1)*d,S=N*(2*a1+(N-1)*d)/2;
+    out.enun='Dada la sucesión aritmética '+terms.join(', ')+', … halla el término general, el término n.º '+N+' y la suma de los primeros '+N+' términos.';
+    out.sol=paso('Identificar','a₁ = '+a1+', diferencia d = '+d+' (constante).')+
+      paso('Término general','a<sub>n</sub> = a₁ + (n−1)d = '+a1+fmtSigned(d)+'(n − 1) = '+fmt(d)+'n'+fmtSigned(a1-d))+
+      paso('Término n.º '+N,'a<sub>'+N+'</sub> = '+a1+fmtSigned(d)+'('+(N-1)+') = '+fmt(an))+
+      paso('Suma','S<sub>'+N+'</sub> = n(a₁ + a<sub>n</sub>)/2 = '+N+'·('+a1+fmtSigned(an).replace('−','− ').replace('+','+ ')+')/2 = '+fmt(S));
+    out.res='a<sub>n</sub> = '+fmt(d)+'n'+fmtSigned(a1-d)+' · a<sub>'+N+'</sub> = '+fmt(an)+' · S<sub>'+N+'</sub> = '+fmt(S);
+    out.graph=terms.concat([a1+5*d,a1+6*d]);
+  } else if(tipo==='geom'){
+    var g1=ri(1,5),r=lvl==='f'?ri(2,3):(lvl==='m'?pick([2,3,-2]):pick([2,3,-3]));
+    var terms=[];for(var i=1;i<=5;i++)terms.push(g1*Math.pow(r,i-1));
+    var N=lvl==='d'?ri(8,12):ri(5,8);
+    var an=g1*Math.pow(r,N-1),S=g1*(Math.pow(r,N)-1)/(r-1);
+    out.enun='Dada la sucesión geométrica '+terms.join(', ')+', … halla la razón, el término general, el término n.º '+N+' y la suma de los primeros '+N+' términos.';
+    out.sol=paso('Identificar la razón','r = '+terms[1]+' / '+terms[0]+' = '+r+' (constante).')+
+      paso('Término general','a<sub>n</sub> = a₁·r<sup>n−1</sup> = '+g1+'·('+r+')<sup>n−1</sup>')+
+      paso('Término n.º '+N,'a<sub>'+N+'</sub> = '+g1+'·('+r+')<sup>'+(N-1)+'</sup> = '+fmt(an))+
+      paso('Suma','S<sub>'+N+'</sub> = a₁(r<sup>n</sup>−1)/(r−1) = '+fmt(S));
+    out.res='r = '+r+' · a<sub>n</sub> = '+g1+'·('+r+')<sup>n−1</sup> · a<sub>'+N+'</sub> = '+fmt(an)+' · S<sub>'+N+'</sub> = '+fmt(S);
+    out.graph=terms;
+  } else {
+    var a=pick([1,1,2]),b=ri(-3,3),c=ri(-2,5);
+    var terms=[];for(var i=1;i<=5;i++)terms.push(a*i*i+b*i+c);
+    var N=ri(6,12),an=a*N*N+b*N+c;
+    out.enun='La sucesión '+terms.join(', ')+', … es cuadrática. Halla su término general y el término n.º '+N+'.';
+    var d1=diffs(terms),d2=diffs(d1);
+    out.sol=paso('Primeras diferencias',d1.join(', ')+' (no constantes).')+
+      paso('Segundas diferencias',d2.join(', ')+' → constantes ⇒ cuadrática.')+
+      paso('Coeficiente líder','a = (2ª diferencia)/2 = '+d2[0]+'/2 = '+a)+
+      paso('Fórmula general','a<sub>n</sub> = '+polyHtml([a,b,c]))+
+      paso('Término n.º '+N,'a<sub>'+N+'</sub> = '+a+'·'+N+'²'+fmtSigned(b)+'·'+N+fmtSigned(c)+' = '+fmt(an));
+    out.res='a<sub>n</sub> = '+polyHtml([a,b,c])+' · a<sub>'+N+'</sub> = '+fmt(an);
+    out.graph=terms.concat([a*36+b*6+c,a*49+b*7+c]);
+  }
+  GEN_LAST=out;
+  var lblLvl={f:'FÁCIL',m:'MEDIO',d:'DIFÍCIL'};
+  h='<div class="excard open"><div class="xh"><div class="xn"><span class="num">🎲</span>Ejercicio generado</div><span class="pill '+lvl+'">'+lblLvl[lvl]+'</span></div>'+
+    '<div class="enun">'+out.enun+'</div>'+
+    '<div class="graphbox"><canvas id="cvGen" width="600" height="200"></canvas></div>'+
+    '<div class="xactions" style="margin-bottom:8px"><button class="btn btn-p" onclick="generar()">🎲 Otro ejercicio</button><button class="btn btn-pdf" onclick="pdfGen()">📄 PDF</button></div>'+
+    '<div class="sol"><h4 style="color:var(--accent);margin:2px 0 4px;font-size:.9rem">Solución paso a paso</h4>'+out.sol+'<div class="res">Resultado: <span class="ok">'+out.res+'</span></div></div></div>';
+  document.getElementById('genOut').innerHTML=h;
+  drawSeq('cvGen',out.graph);
+}
+
+/* ============================================================
+   GLOSARIO (+40)
+   ============================================================ */
+var GLOS=[
+ ['Sucesión','Lista ordenada de números (términos) que siguen una regla o patrón.'],
+ ['Término','Cada uno de los números que forman una sucesión.'],
+ ['Término general (aₙ)','Fórmula que da el valor del término que ocupa la posición n.'],
+ ['Índice (n)','Número natural que indica la posición de un término.'],
+ ['Dominio','Conjunto de posiciones válidas de una sucesión: los números naturales.'],
+ ['Primer término (a₁)','El término que ocupa la posición 1.'],
+ ['Sucesión finita','La que tiene un número limitado de términos, con último término.'],
+ ['Sucesión infinita','La que continúa indefinidamente y no tiene último término.'],
+ ['Sucesión creciente','Cada término es mayor que el anterior.'],
+ ['Sucesión decreciente','Cada término es menor que el anterior.'],
+ ['Sucesión constante','Todos sus términos son iguales.'],
+ ['Sucesión monótona','La que siempre crece o siempre decrece.'],
+ ['Sucesión alternante','Sus términos cambian de signo de forma sistemática.'],
+ ['Sucesión periódica','Sus términos se repiten por bloques cada cierto periodo.'],
+ ['Periodo','Número de posiciones tras las cuales una sucesión periódica se repite.'],
+ ['Sucesión acotada','Sus términos quedan encerrados entre una cota inferior y una superior.'],
+ ['Cota superior','Valor M tal que ningún término supera a M.'],
+ ['Cota inferior','Valor m tal que ningún término es menor que m.'],
+ ['Sucesión no acotada','La que crece o decrece sin límite.'],
+ ['Sucesión aritmética','Aquella en la que la diferencia entre términos consecutivos es constante.'],
+ ['Diferencia común (d)','Cantidad constante que se suma para pasar de un término al siguiente en una aritmética.'],
+ ['Progresión','Otro nombre para las sucesiones aritméticas o geométricas.'],
+ ['Sucesión geométrica','Aquella en la que el cociente entre términos consecutivos es constante.'],
+ ['Razón (r)','Factor constante por el que se multiplica cada término en una geométrica.'],
+ ['Suma parcial (Sₙ)','Suma de los primeros n términos de una sucesión.'],
+ ['Serie','Suma de todos los términos de una sucesión.'],
+ ['Sucesión de Fibonacci','Aquella donde cada término es la suma de los dos anteriores (1,1,2,3,5,…).'],
+ ['Número áureo (φ)','Valor ≈1,618 al que tiende el cociente de términos consecutivos de Fibonacci.'],
+ ['Sucesión cuadrática','La que tiene término general de grado 2 (an²+bn+c).'],
+ ['Sucesión cúbica','La que tiene término general de grado 3 (an³+…).'],
+ ['Primeras diferencias','Diferencias entre términos consecutivos de una sucesión.'],
+ ['Segundas diferencias','Diferencias de las primeras diferencias; constantes en las cuadráticas.'],
+ ['Sucesión recursiva','La que define cada término a partir de los anteriores y valores iniciales.'],
+ ['Recurrencia','Regla que relaciona un término con los precedentes.'],
+ ['Sucesión exponencial','Aquella cuyo término general tiene n en el exponente (k·bⁿ).'],
+ ['Sucesión armónica','La de los inversos de los naturales: 1, ½, ⅓, ¼, …'],
+ ['Números triangulares','1,3,6,10,… puntos que forman triángulos; Tₙ=n(n+1)/2.'],
+ ['Cuadrados perfectos','1,4,9,16,… cuadrados de los naturales; aₙ=n².'],
+ ['Números primos','Naturales mayores que 1 con solo dos divisores: 1 y ellos mismos.'],
+ ['Factorial (n!)','Producto de todos los naturales desde 1 hasta n.'],
+ ['Convergencia','Propiedad de una sucesión cuyos términos se acercan a un valor límite.'],
+ ['Límite','Valor al que se aproximan los términos de una sucesión.'],
+ ['Divergencia','Cuando los términos no se acercan a ningún valor finito.'],
+ ['Término enésimo','Otro nombre del término general, el de posición n.'],
+ ['Patrón','Regla que relaciona la posición de un término con su valor.'],
+ ['Progresión aritmética','Sinónimo de sucesión aritmética.'],
+ ['Progresión geométrica','Sinónimo de sucesión geométrica.'],
+ ['Sucesión opuesta','La formada por los opuestos (−aₙ) de otra sucesión.'],
+ ['Sucesión inversa','La formada por los inversos (1/aₙ) de otra sucesión, con aₙ≠0.']
+];
+function renderGlos(){
+  var q=(document.getElementById('glosSearch').value||'').toLowerCase().trim();
+  var box=document.getElementById('glosBox'),h='',cnt=0;
+  GLOS.slice().sort(function(a,b){return a[0].localeCompare(b[0],'es');}).forEach(function(g){
+    if(q&&g[0].toLowerCase().indexOf(q)<0&&g[1].toLowerCase().indexOf(q)<0)return;cnt++;
+    h+='<div class="glos-card"><b>'+g[0]+'</b><span>'+g[1]+'</span></div>';
+  });
+  if(!cnt)h='<div class="emptyhint" style="grid-column:1/-1">Sin resultados para «'+q+'».</div>';
+  box.innerHTML=h;
+}
+
+/* ============================================================
+   EXPORTAR A PDF (ventana imprimible, 100% offline)
+   ============================================================ */
+var PDF_CSS='*{box-sizing:border-box}body{font-family:"Segoe UI",Arial,sans-serif;color:#182135;line-height:1.5;padding:26px 30px;max-width:820px;margin:auto}'+
+ 'h1{font-size:1.5rem;color:#2563eb;border-bottom:3px solid #2563eb;padding-bottom:6px;margin-bottom:4px}'+
+ 'h2{font-size:1.15rem;color:#2563eb;margin:18px 0 6px}h3{font-size:1rem;color:#7c3aed;margin:14px 0 4px}h4{color:#7c3aed;margin:10px 0 2px}'+
+ '.sub{color:#6b7280;font-size:.85rem;margin-bottom:14px}'+
+ 'table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.86rem}th,td{border:1px solid #c7d8ff;padding:6px 9px;text-align:center}th{background:#eaf1ff;color:#2563eb}'+
+ '.formula{background:#eaf1ff;border:1px solid #c7d8ff;border-radius:8px;padding:8px 12px;margin:7px 0;font-family:"Cambria Math",serif}'+
+ '.paso{margin:8px 0;padding-left:12px;border-left:2px solid #c7d8ff}.paso .pt{font-weight:700;color:#7c3aed;display:block;font-size:.85rem}'+
+ '.res{background:#eaf1ff;border:1px solid #c7d8ff;border-radius:8px;padding:8px 12px;margin-top:8px;font-weight:700}'+
+ '.res .ok{color:#059669}.frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;margin:0 2px}.frac .n{border-bottom:1.5px solid;padding:0 4px}.frac .d{padding:0 4px}'+
+ '.box{border:1px solid #c7d8ff;border-radius:10px;padding:12px 15px;margin:10px 0}.enun{margin:6px 0 10px}ul{margin:6px 0 6px 18px}li{margin:4px 0}'+
+ 'sup,sub{font-size:.72em}.foot{margin-top:24px;text-align:center;color:#8a93b2;font-size:.78rem;border-top:1px solid #ddd;padding-top:8px}'+
+ '.ej-graph{text-align:center;margin:10px 0}img{max-width:100%}@media print{button{display:none}}';
+function abrirPDF(titulo,cuerpo){
+  var w=window.open('','_blank');
+  if(!w){alert('Permite las ventanas emergentes para generar el PDF.');return;}
+  w.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>'+titulo+'</title><style>'+PDF_CSS+'</style></head><body>'+
+    cuerpo+
+    '<div class="foot">Sucesiones Matemáticas · Documento generado sin conexión · '+new Date().toLocaleDateString('es')+'</div>'+
+    '<scr'+'ipt>window.onload=function(){setTimeout(function(){window.print();},300);};</scr'+'ipt></body></html>');
+  w.document.close();
+}
+function head(t,s){return '<h1>🔢 '+t+'</h1><div class="sub">'+(s||'Sucesiones Matemáticas')+'</div>';}
+function canvasImg(vals){var c=document.createElement('canvas');c.width=600;c.height=200;var id='pdftmp';c.id=id;document.body.appendChild(c);drawSeqLight(c,vals);var url=c.toDataURL('image/png');document.body.removeChild(c);return '<div class="ej-graph"><img src="'+url+'"></div>';}
+/* versión clara fija para PDF */
+function drawSeqLight(cv,vals){var ctx=cv.getContext('2d'),W=cv.width,H=cv.height;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);vals=vals.filter(function(x){return isFinite(x);});if(!vals.length)return;var pad={l:44,r:14,t:14,b:26};var min=Math.min.apply(null,vals),max=Math.max.apply(null,vals);if(min===max){min-=1;max+=1;}var mn=Math.min(min,0),mx=max,rng=mx-mn||1;mn-=rng*.08;mx+=rng*.12;rng=mx-mn;var pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;function X(i){return pad.l+(vals.length===1?pw/2:i/(vals.length-1)*pw);}function Y(v){return pad.t+ph-(v-mn)/rng*ph;}ctx.strokeStyle='#ddd';ctx.fillStyle='#888';ctx.font='10px Arial';ctx.textAlign='right';ctx.textBaseline='middle';for(var g=0;g<=5;g++){var vv=mn+rng*g/5,yy=Y(vv);ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(W-pad.r,yy);ctx.stroke();ctx.fillText(fmt(Math.round(vv*100)/100),pad.l-5,yy);}ctx.strokeStyle='#2563eb';ctx.lineWidth=2;ctx.beginPath();for(var i=0;i<vals.length;i++){var x=X(i),y=Y(vals[i]);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();ctx.fillStyle='#7c3aed';for(var i=0;i<vals.length;i++){ctx.beginPath();ctx.arc(X(i),Y(vals[i]),3.5,0,7);ctx.fill();}}
+
+function pdfTeoria(){
+  var c='';
+  TEORIA.forEach(function(s){c+='<h2>'+s.em+' '+s.t+'</h2>'+s.html;});
+  // reemplaza canvas por nada en teoria (los gbox quedan como cajas sin imagen)
+  c=c.replace(/<canvas[^>]*><\/canvas>/g,'<div style="color:#888;font-size:.8rem">(gráfico disponible en la app)</div>');
+  abrirPDF('Teoría de Sucesiones',head('Teoría de Sucesiones','Marco conceptual completo')+c);
+}
+function pdfEj(i){var e=EJ[i];var lbl={f:'Fácil',m:'Medio',d:'Difícil'};abrirPDF('Ejercicio '+(i+1),head('Ejercicio '+(i+1)+' — '+e.tit,'Nivel '+lbl[e.lvl])+'<div class="box"><b>Enunciado.</b><div class="enun">'+e.enun+'</div><h3>Solución paso a paso</h3>'+e.sol+'</div>');}
+function pdfTodosEj(){var c='',lbl={f:'Fácil',m:'Medio',d:'Difícil'};EJ.forEach(function(e,i){c+='<div class="box"><h2>Ejercicio '+(i+1)+' — '+e.tit+' <span style="font-size:.75rem;color:#7c3aed">('+lbl[e.lvl]+')</span></h2><div class="enun"><b>Enunciado:</b> '+e.enun+'</div><h3>Solución</h3>'+e.sol+'</div>';});abrirPDF('Ejercicios Resueltos',head('12 Ejercicios Resueltos','Fáciles · Medios · Difíciles')+c);}
+function pdfBanco(){var c='',lblCat={con:'Conceptual',cal:'Cálculo',int:'Interpretación'};QZ.forEach(function(q,i){c+='<div class="box"><b>'+(i+1)+'. ['+lblCat[q.cat]+'] '+q.q+'</b><ul>';q.o.forEach(function(op,j){c+='<li'+(j===q.a?' style="color:#059669;font-weight:700"':'')+'>'+'ABCD'[j]+') '+op+(j===q.a?' ✓':'')+'</li>';});c+='</ul><div class="res"><span class="ok">Correcta: '+'ABCD'[q.a]+'.</span> '+q.why[q.a]+'</div></div>';});abrirPDF('Banco de Preguntas',head('Banco de 30 Preguntas','Con respuestas y explicaciones')+c);}
+function pdfGlos(){var c='<table><tr><th>Término</th><th>Definición</th></tr>';GLOS.slice().sort(function(a,b){return a[0].localeCompare(b[0],'es');}).forEach(function(g){c+='<tr><td style="text-align:left;font-weight:700;color:#2563eb">'+g[0]+'</td><td style="text-align:left">'+g[1]+'</td></tr>';});c+='</table>';abrirPDF('Glosario',head('Glosario Matemático','+'+GLOS.length+' términos')+c);}
+function pdfCalc(){if(!LAST_CALC){alert('Primero realiza un cálculo.');return;}var R=LAST_CALC.R,N=LAST_CALC.N;var c='<div class="box"><b>Sucesión analizada:</b> '+LAST_CALC.arr.map(fmt).join(', ')+', …<br><b>Tipo identificado:</b> '+R.name+'</div>';c+=canvasImg(LAST_CALC.gen.slice(0,Math.min(LAST_CALC.gen.length,20)));c+='<div class="box"><div class="formula"><b>Término general:</b> '+R.formulaHtml+'</div>';if(R.extra)R.extra.forEach(function(e){c+='<div>'+e[0]+': <b>'+e[1]+'</b></div>';});if(R.nth)c+='<div>Término n.º '+N+': <b>'+fmt(R.nth(N))+'</b></div>';if(R.sum)c+='<div>Suma de '+N+' términos: <b>'+fmt(R.sum(N))+'</b></div>';c+='</div><h3>Procedimiento paso a paso</h3>';R.steps.forEach(function(s){c+='<div class="paso"><span class="pt">'+s.t+'</span>'+s.h+'</div>';});abrirPDF('Análisis de sucesión',head('Análisis de Sucesión','Calculadora de Sucesiones')+c);}
+function pdfGen(){if(!GEN_LAST){alert('Primero genera un ejercicio.');return;}var o=GEN_LAST;var c='<div class="box"><b>Enunciado:</b><div class="enun">'+o.enun+'</div>'+canvasImg(o.graph)+'</div><h3>Solución paso a paso</h3>'+o.sol+'<div class="res">Resultado: <span class="ok">'+o.res+'</span></div>';abrirPDF('Ejercicio generado',head('Ejercicio Generado','Generador aleatorio de sucesiones')+c);}
+
+/* ============================================================
+   INICIALIZACIÓN
+   ============================================================ */
+renderTeoria();
+renderEj();
+renderBanco();
+renderGlos();
+drawSeq('cvHome',[2,4,6,8,10,12,14,16,18,20]);
+runCalc();
+window.addEventListener('resize',function(){redrawAll();});
+</script>
+</body>
+</html>
